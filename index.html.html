@@ -1,0 +1,6730 @@
+<!DOCTYPE html>
+<!-- Optimized single-file Dairy Record app. Data remains in the original localStorage key. -->
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>Dairy Record System</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        :root {
+            /* Layout */
+            --phone-width: 480px;
+
+            /* Brand */
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --primary-soft: #dbeafe;
+
+            /* Backgrounds */
+            --app-background: #f4f7fb;
+            --surface-color: #ffffff;
+            --surface-muted: #f8fafc;
+            --surface-hover: #f1f5f9;
+
+            /* Text */
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #94a3b8;
+            --text-disabled: #cbd5e1;
+            --text-on-primary: #ffffff;
+
+            /* Borders */
+            --border-color: #e2e8f0;
+            --border-light: #edf1f5;
+            --border-focus: #60a5fa;
+
+            /* Status */
+            --success-color: #16a34a;
+            --success-background: #f0fdf4;
+
+            --warning-color: #ea580c;
+            --warning-background: #fff7ed;
+
+            --danger-color: #dc2626;
+            --danger-dark: #b91c1c;
+            --danger-background: #fef2f2;
+
+            /* Milk types */
+            --cow-color: #2563eb;
+            --cow-background: #eff6ff;
+            --cow-border: #bfdbfe;
+
+            --buffalo-color: #b45309;
+            --buffalo-background: #fffbeb;
+            --buffalo-border: #fde68a;
+
+            /* Radius */
+            --radius-small: 10px;
+            --radius-medium: 14px;
+            --radius-large: 18px;
+            --radius-xlarge: 22px;
+
+            /* Shadows */
+            --shadow-small:
+                0 3px 10px rgba(15, 23, 42, 0.04);
+
+            --shadow-medium:
+                0 6px 18px rgba(15, 23, 42, 0.07);
+
+            --shadow-large:
+                0 18px 45px rgba(15, 23, 42, 0.14);
+
+            /* Motion */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.22s ease;
+        }
+
+        /* ========== BASE STYLES ========== */
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+
+            background: #f1f5f9;
+
+            text-size-adjust: 100%;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            width: 100%;
+            min-width: 320px;
+            min-height: 100vh;
+            min-height: 100dvh;
+
+            margin: 0;
+            padding: 0;
+
+            overflow-x: hidden;
+
+            background: #f1f5f9;
+            color: var(--text-primary);
+
+            font-family:
+                "Poppins",
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            font-size: 14px;
+            line-height: 1.5;
+            font-weight: 400;
+
+            color: var(--text-primary);
+            background: var(--app-background);
+
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        body.overlay-open {
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            max-width: 100%;
+            font-family: inherit;
+        }
+
+        input,
+        select,
+        textarea {
+            font-size: 16px;
+        }
+
+        .client-card,
+        .stat-card,
+        .settings-item,
+        .report-results-card,
+        .backup-option-card {
+            min-width: 0;
+        }
+
+        .client-name,
+        .client-phone,
+        .settings-content,
+        .stat-card strong,
+        .history-summary strong {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .modal-content,
+        .history-modal-content,
+        .backup-modal-content {
+            max-height: calc(var(--app-viewport-height, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+        }
+
+        button {
+            touch-action: manipulation;
+        }
+
+        .text-ellipsis {
+            min-width: 0;
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+
+            overflow-x: auto;
+            overflow-y: hidden;
+
+            overscroll-behavior-inline: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        img,
+        svg,
+        canvas,
+        video {
+            display: block;
+            max-width: 100%;
+        }
+
+        img {
+            height: auto;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        p {
+            margin-top: 0;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            color: var(--text-primary);
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        h1 {
+            font-size: 26px;
+            line-height: 1.25;
+        }
+
+        h2 {
+            font-size: 22px;
+            line-height: 1.3;
+        }
+
+        h3 {
+            font-size: 17px;
+            line-height: 1.4;
+        }
+
+        h4 {
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        p {
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        @media (max-width: 480px) {
+
+            input,
+            select,
+            textarea {
+                font-size: 16px;
+            }
+        }
+
+        /* ========== APP SHELL ========== */
+
+        .app-shell {
+            position: relative;
+
+            width: 100%;
+            max-width: var(--phone-width);
+            min-height: var(--app-viewport-height, 100dvh);
+            min-height: 100dvh;
+
+            margin: 0 auto;
+
+            display: flex;
+            flex-direction: column;
+
+            background: var(--background-color);
+
+            overflow-x: hidden;
+        }
+
+        /* Top padding clears the fixed header; bottom padding clears the fixed nav bar */
+        .app-content {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            flex: 1;
+
+            padding-left: 16px;
+            padding-right: 16px;
+
+            overflow-x: hidden;
+        }
+
+        .app-content>* {
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        /* ========== PAGE LAYOUT ========== */
+
+        .app-page {
+            display: none;
+
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+
+            animation: none;
+        }
+
+        .app-page.active {
+            display: block;
+            animation: pageFadeIn 0.18s ease;
+        }
+
+
+        @keyframes pageFadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .app-page,
+        .app-page section,
+        .dashboard-section,
+        .clients-section,
+        .reports-section,
+        .more-section {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .app-page>* {
+            min-width: 0;
+        }
+
+        .card,
+        .hero-card,
+        .client-card,
+        .report-card,
+        .form-card {
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        p,
+        span,
+        strong,
+        small,
+        label {
+            overflow-wrap: break-word;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        body.sheet-open {
+            overflow: hidden;
+        }
+
+        @media (min-width: 769px) {
+            .app-shell {
+                min-height: calc(100vh - 32px);
+                min-height: calc(100dvh - 32px);
+
+                margin-top: 16px;
+                margin-bottom: 16px;
+
+                border-radius: 26px;
+                box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+
+                overflow: hidden;
+            }
+        }
+
+        @media (min-width: 481px) {
+            body {
+                padding: 0;
+            }
+
+            .app-shell {
+                box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+            }
+        }
+
+        /* ========== HEADER ========== */
+
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: var(--phone-width);
+            z-index: 1000;
+            padding:
+                calc(env(safe-area-inset-top, 0px) + 10px) var(--page-padding) 10px;
+            background: rgba(248, 250, 252, 0.94);
+            box-sizing: border-box;
+        }
+
+        .header-glass {
+            min-height: 84px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 22px;
+            background: #ffffff;
+            border: 1px solid #e8edf3;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+            box-sizing: border-box;
+        }
+
+        .header-left {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .greeting {
+            display: block;
+            margin-bottom: 2px;
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-title {
+            margin: 0;
+            font-size: 23px;
+            line-height: 1.2;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .today-date {
+            display: block;
+            margin-top: 3px;
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--text-tertiary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .header-btn {
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #f8fafc;
+            color: var(--text-primary);
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition:
+                transform 0.15s ease,
+                background-color 0.15s ease,
+                border-color 0.15s ease;
+        }
+
+        .header-btn:hover {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: var(--primary-color);
+        }
+
+        .header-btn:active {
+            transform: scale(0.94);
+        }
+
+        .header-btn:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.18);
+            outline-offset: 2px;
+        }
+
+        /* ========== HEADER SEARCH ========== */
+
+        .search-container {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + var(--header-height));
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            width: 100%;
+            max-width: var(--phone-width);
+            padding: 0 var(--page-padding);
+            box-sizing: border-box;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition:
+                opacity 0.2s ease,
+                transform 0.2s ease,
+                visibility 0.2s ease;
+            z-index: 999;
+        }
+
+        .search-container.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .search-box-glass {
+            width: 100%;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px 8px 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 17px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+            box-sizing: border-box;
+        }
+
+        .search-box-glass>i {
+            flex-shrink: 0;
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        .search-box-glass input {
+            flex: 1;
+            min-width: 0;
+            height: 38px;
+            padding: 0;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .search-box-glass input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .search-close {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            flex-shrink: 0;
+            border: none;
+            border-radius: 12px;
+            background: #f1f5f9;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-close:active {
+            transform: scale(0.94);
+        }
+
+        @media (max-width: 380px) {
+            :root {
+                --page-padding: 14px;
+            }
+
+            .header-glass {
+                padding: 13px 14px;
+                gap: 8px;
+            }
+
+            .app-title {
+                font-size: 21px;
+            }
+
+            .header-right {
+                gap: 6px;
+            }
+
+            .header-btn {
+                width: 40px;
+                height: 40px;
+                border-radius: 13px;
+            }
+        }
+
+        .client-name {
+            margin: 0;
+
+            font-size: 15px;
+            line-height: 1.35;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .client-phone {
+            margin-top: 2px;
+
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .client-price-label,
+        .client-summary-label {
+            font-size: 10px;
+            line-height: 1.4;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .client-price-value {
+            font-size: 14px;
+            line-height: 1.35;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .client-summary-value {
+            font-size: 17px;
+            line-height: 1.3;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+
+            min-height: 24px;
+            padding: 4px 8px;
+
+            border-radius: 999px;
+
+            font-size: 10px;
+            line-height: 1.2;
+            font-weight: 600;
+        }
+
+        .status-badge-success {
+            background: var(--success-background);
+            color: var(--success-color);
+        }
+
+        .status-badge-warning {
+            background: var(--warning-background);
+            color: var(--warning-color);
+        }
+
+        .milk-type-cow {
+            background: var(--cow-background);
+            border-color: var(--cow-border);
+            color: var(--cow-color);
+        }
+
+        .milk-type-buffalo {
+            background: var(--buffalo-background);
+            border-color: var(--buffalo-border);
+            color: var(--buffalo-color);
+        }
+
+        .status-badge-danger {
+            background: var(--danger-background);
+            color: var(--danger-color);
+        }
+
+        .stat-card span {
+            display: block;
+
+            font-size: 10px;
+            line-height: 1.4;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .stat-card strong {
+            display: block;
+            margin-top: 4px;
+
+            font-size: 21px;
+            line-height: 1.25;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-card small {
+            display: block;
+            margin-top: 3px;
+
+            font-size: 10px;
+            line-height: 1.4;
+            color: var(--text-tertiary);
+        }
+
+        .bottom-nav-item {
+            font-family: inherit;
+        }
+
+        .bottom-nav-item i {
+            font-size: 18px;
+        }
+
+        .bottom-nav-item span {
+            font-size: 10px;
+            line-height: 1.2;
+            font-weight: 500;
+        }
+
+        .bottom-nav-item.active span {
+            font-weight: 600;
+        }
+
+        .surface-card {
+            width: 100%;
+            min-width: 0;
+
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-large);
+
+            box-shadow: var(--shadow-small);
+        }
+
+        .surface-muted {
+            background: var(--surface-muted);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-medium);
+        }
+
+        .app-header-title {
+            margin: 0;
+
+            font-size: 18px;
+            line-height: 1.3;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .app-header-subtitle,
+        .header-greeting {
+            margin: 2px 0 0;
+
+            font-size: 11px;
+            line-height: 1.4;
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+
+        /* ========== BOTTOM NAVIGATION ========== */
+
+        .bottom-nav {
+            position: fixed;
+            left: 50%;
+            bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: calc(var(--phone-width) - 24px);
+            height: var(--bottom-nav-height);
+            display: grid;
+            grid-template-columns: 1fr 1fr 68px 1fr 1fr;
+            align-items: center;
+            gap: 2px;
+            padding: 7px 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+            z-index: 1500;
+            box-sizing: border-box;
+        }
+
+        /* Regular navigation buttons */
+
+        .nav-item {
+            width: 100%;
+            min-width: 0;
+            height: 58px;
+            padding: 5px 2px;
+            border: none;
+            border-radius: 16px;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            transition:
+                color 0.15s ease,
+                background-color 0.15s ease,
+                transform 0.15s ease;
+        }
+
+        .nav-item i {
+            font-size: 19px;
+            line-height: 1;
+            transition: transform 0.15s ease;
+        }
+
+        .nav-item span {
+            max-width: 100%;
+            font-size: 10px;
+            line-height: 1.2;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            background: #eff6ff;
+        }
+
+        .nav-item.active i {
+            transform: none;
+            animation: none;
+        }
+
+        .nav-item.active span {
+            transform: none;
+            opacity: 1;
+        }
+
+        .nav-item:active {
+            transform: scale(0.94);
+        }
+
+        .nav-item:focus-visible,
+        .nav-center:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.18);
+            outline-offset: 1px;
+        }
+
+        /* Center Add Entry button */
+
+        .nav-center {
+            position: relative;
+            width: 68px;
+            height: 68px;
+            margin: 0;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            align-self: center;
+        }
+
+        .center-btn {
+            width: 58px;
+            height: 58px;
+            border-radius: 19px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-color);
+            color: #ffffff;
+            font-size: 21px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+            transition:
+                transform 0.15s ease,
+                background-color 0.15s ease,
+                box-shadow 0.15s ease;
+
+            animation: none;
+        }
+
+        .nav-center:active .center-btn {
+            transform: scale(0.92);
+        }
+
+        @media (hover: hover) {
+            .nav-item:hover {
+                color: var(--primary-color);
+                background: #f8fafc;
+            }
+
+            .nav-center:hover .center-btn {
+                transform: translateY(-2px);
+                background: var(--primary-dark);
+                box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32);
+            }
+        }
+
+        /* ========== DASHBOARD CARDS ========== */
+
+        .mobile-dashboard {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        /* Main collection card */
+
+        .hero-card {
+            width: 100%;
+            min-width: 0;
+            padding: 20px;
+            border-radius: 22px;
+            background: linear-gradient(135deg,
+                    var(--primary-dark),
+                    var(--primary-color));
+            color: #ffffff;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.18);
+            overflow: hidden;
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .hero-top span {
+            min-width: 0;
+            font-size: 14px;
+            line-height: 1.4;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .hero-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.14);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 20px;
+        }
+
+        .hero-card h1 {
+            max-width: 100%;
+            margin: 16px 0 4px;
+            font-size: clamp(32px, 9vw, 40px);
+            line-height: 1.1;
+            font-weight: 700;
+            letter-spacing: -1px;
+            overflow-wrap: anywhere;
+        }
+
+        .hero-card small {
+            display: block;
+            font-size: 12px;
+            line-height: 1.5;
+            opacity: 0.8;
+        }
+
+        /* Income and client cards */
+
+        .stats-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .mini-card {
+            min-width: 0;
+            min-height: 100px;
+            padding: 16px;
+            border: 1px solid #e8edf3;
+            border-radius: 18px;
+            background: #ffffff;
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .mini-card span {
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .mini-card h2 {
+            max-width: 100%;
+            margin: 10px 0 0;
+            font-size: clamp(22px, 7vw, 27px);
+            line-height: 1.2;
+            font-weight: 700;
+            color: var(--text-primary);
+            overflow-wrap: anywhere;
+        }
+
+
+        @media (max-width: 360px) {
+            .hero-card {
+                padding: 18px;
+                border-radius: 20px;
+            }
+
+            .hero-card h1 {
+                font-size: 32px;
+            }
+
+            .hero-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mini-card {
+                min-height: 92px;
+                padding: 14px;
+                border-radius: 16px;
+            }
+
+            .mini-card h2 {
+                font-size: 22px;
+            }
+        }
+
+        /* ========== PAGE SEARCH ========== */
+
+        .home-search {
+            width: 100%;
+            min-width: 0;
+            margin: 16px 0 4px;
+        }
+
+        .mobile-search-box {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+            min-height: 52px;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding: 6px 7px 6px 16px;
+
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 17px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+
+            transition:
+                border-color 0.15s ease,
+                box-shadow 0.15s ease,
+                background-color 0.15s ease;
+        }
+
+        .mobile-search-box:focus-within {
+            border-color: #93c5fd;
+            box-shadow:
+                0 0 0 4px rgba(37, 99, 235, 0.1),
+                0 6px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        .mobile-search-box>i {
+            flex-shrink: 0;
+            font-size: 15px;
+            color: var(--text-tertiary);
+            pointer-events: none;
+        }
+
+        .mobile-search-box:focus-within>i {
+            color: var(--primary-color);
+        }
+
+        .mobile-search-box input {
+            flex: 1;
+            width: auto;
+            min-width: 0;
+            height: 40px;
+            padding: 0;
+
+            border: none;
+            outline: none;
+            background: transparent;
+
+            font-family: inherit;
+            font-size: 16px;
+            line-height: 1.4;
+            color: var(--text-primary);
+
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .mobile-search-box input::placeholder {
+            color: var(--text-tertiary);
+            opacity: 1;
+        }
+
+        .mobile-search-box input::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        .clear-search {
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            padding: 0;
+            border: none;
+            border-radius: 12px;
+            background: #f1f5f9;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition:
+                background-color 0.15s ease,
+                color 0.15s ease,
+                transform 0.15s ease;
+        }
+
+        .clear-search:hover {
+            background: #e2e8f0;
+            color: var(--text-primary);
+        }
+
+        .clear-search:active {
+            transform: scale(0.92);
+        }
+
+        .clear-search.is-hidden {
+            display: none;
+        }
+
+        .clear-search:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.16);
+            outline-offset: 1px;
+        }
+
+        @media (max-width: 360px) {
+            .home-search {
+                margin-top: 14px;
+            }
+
+            .mobile-search-box {
+                min-height: 50px;
+                padding-left: 14px;
+                border-radius: 15px;
+            }
+
+            .mobile-search-box input {
+                height: 38px;
+            }
+
+            .clear-search {
+                width: 36px;
+                height: 36px;
+                flex-basis: 36px;
+                border-radius: 11px;
+            }
+        }
+
+        /* ========== QUICK ACTIONS ========== */
+
+        .quick-actions {
+            margin: 28px 0;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            margin-bottom: 16px;
+        }
+
+        .section-title h3 {
+            font-size: 18px;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .section-title span {
+            font-size: 13px;
+            color: var(--text-tertiary);
+        }
+
+        .action-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .action-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            border: none;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 22px;
+            padding: 18px;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+            transition: 0.3s ease;
+        }
+
+        .action-card:active {
+            transform: scale(0.97);
+        }
+
+        .action-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .action-icon.blue {
+            background: var(--primary-color);
+        }
+
+        .action-icon.green {
+            background: var(--success-color);
+        }
+
+        .action-icon.orange {
+            background: var(--warning-color);
+        }
+
+        .action-content {
+            flex: 1;
+        }
+
+        .action-content h4 {
+            margin: 0;
+            font-size: 17px;
+            color: var(--text-primary);
+        }
+
+        .action-content p {
+            margin-top: 5px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ========== CLIENT CARDS ========== */
+
+        .client-grid {
+            width: 100%;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .client-card {
+            width: 100%;
+            min-width: 0;
+            padding: 16px;
+            background: #ffffff;
+            border: 1px solid #e5eaf0;
+            border-radius: 20px;
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
+            overflow: hidden;
+            animation: clientCardFade 0.18s ease;
+        }
+
+        @keyframes clientCardFade {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .client-card {
+                padding: 14px;
+                border-radius: 18px;
+            }
+
+            .client-avatar {
+                width: 40px;
+                height: 40px;
+                flex-basis: 40px;
+                border-radius: 13px;
+                font-size: 16px;
+            }
+
+            .client-header h3 {
+                font-size: 15px;
+            }
+
+            .milk-price-box {
+                gap: 7px;
+            }
+
+            .milk-price-box>div {
+                padding: 9px 10px;
+            }
+
+            .milk-price-box strong {
+                font-size: 13px;
+            }
+
+            .milk-today-row strong {
+                font-size: 15px;
+            }
+
+            .total-today strong {
+                font-size: 14px;
+            }
+
+            .client-actions button {
+                padding: 9px 8px;
+                font-size: 12px;
+            }
+        }
+
+        /* Client identity */
+
+        .client-header {
+            width: 100%;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .client-profile {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .client-profile>div:last-child {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .client-avatar {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            border-radius: 14px;
+            background: #eff6ff;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .client-header h3 {
+            max-width: 100%;
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.35;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .client-header p {
+            max-width: 100%;
+            margin: 3px 0 0;
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .client-header p i {
+            margin-right: 4px;
+            font-size: 11px;
+            color: var(--text-tertiary);
+        }
+
+        .milk-price-box {
+            width: 100%;
+            min-width: 0;
+
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+
+            margin: 14px 0 10px;
+        }
+
+        .milk-price-box>div {
+            min-width: 0;
+            padding: 10px 12px;
+
+            background: #f8fafc;
+            border: 1px solid #edf1f5;
+            border-radius: 14px;
+        }
+
+        .milk-price-box span {
+            display: block;
+            margin-bottom: 3px;
+
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+
+            white-space: nowrap;
+        }
+
+        .milk-price-box strong {
+            display: block;
+
+            font-size: 14px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: var(--text-primary);
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .client-summary div {
+            display: flex;
+        }
+
+        .total-today {
+            width: 100%;
+            min-width: 0;
+            display: flex !important;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px !important;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .total-today span {
+            flex-shrink: 0;
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .total-today strong {
+            min-width: 0;
+            font-size: 15px;
+            line-height: 1.4;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-align: right;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .client-summary {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+
+            background: #f8fafc;
+            border: 1px solid #edf1f5;
+            border-radius: 16px;
+        }
+
+        .client-summary>span {
+            display: block;
+            font-size: 11px;
+            line-height: 1.4;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .milk-today-row {
+            width: 100%;
+            min-width: 0;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 9px !important;
+        }
+
+        .milk-today-row>div {
+            min-width: 0;
+            padding: 9px 10px;
+            display: block !important;
+            background: #ffffff;
+            border: 1px solid #edf1f5;
+            border-radius: 12px;
+        }
+
+        .milk-today-row small {
+            display: block;
+            font-size: 10px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .milk-today-row strong {
+            display: block;
+            margin-top: 2px;
+            font-size: 16px;
+            line-height: 1.3;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .client-actions {
+            width: 100%;
+            min-width: 0;
+
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+
+            margin-top: 12px;
+        }
+
+        .client-actions button {
+            width: 100%;
+            min-width: 0;
+            min-height: 44px;
+
+            padding: 10px 12px;
+
+            border: none;
+            border-radius: 13px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.2;
+            font-weight: 600;
+
+            cursor: pointer;
+            transition:
+                transform 0.15s ease,
+                background-color 0.15s ease;
+        }
+
+        .client-actions button i {
+            flex-shrink: 0;
+            font-size: 13px;
+        }
+
+        .milk-btn {
+            background: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .history-btn {
+            background: #eef2f7;
+            color: #334155;
+        }
+
+        .client-actions button:active {
+            transform: scale(0.96);
+        }
+
+        .client-actions button:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.16);
+            outline-offset: 2px;
+        }
+
+        @media (hover: hover) {
+            .milk-btn:hover {
+                background: var(--primary-dark);
+            }
+
+            .history-btn:hover {
+                background: #e2e8f0;
+            }
+        }
+
+        /* ========== EMPTY STATE ========== */
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            display: none;
+        }
+
+        .empty-state.show {
+            display: block;
+        }
+
+        .empty-animation {
+            font-size: 80px;
+            animation: bounceCow 2s infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes bounceCow {
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: var(--text-primary);
+            margin: 0 0 10px;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin: 0 0 20px;
+        }
+
+        /* ========== MODALS ========== */
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 4000;
+
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+
+            padding:
+                16px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+
+            background: rgba(15, 23, 42, 0.46);
+
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+
+            transition:
+                opacity 0.2s ease,
+                visibility 0.2s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 440px;
+            max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+
+            padding: 0;
+
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+
+            overflow: hidden;
+
+            transform: translateY(24px);
+            transition: transform 0.22s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+
+            width: 100%;
+            min-height: 68px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+
+            padding:
+                16px 18px 14px;
+
+            margin: 0;
+
+            background: #ffffff;
+            border-bottom: 1px solid #edf1f5;
+        }
+
+        .modal-header h2 {
+            min-width: 0;
+            margin: 0;
+
+            font-size: 20px;
+            line-height: 1.3;
+            font-weight: 700;
+            color: var(--text-primary);
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            padding: 0;
+
+            border: none;
+            border-radius: 13px;
+
+            background: #f1f5f9;
+            color: var(--text-secondary);
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 17px;
+            cursor: pointer;
+
+            transition:
+                transform 0.15s ease,
+                background-color 0.15s ease,
+                color 0.15s ease;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: var(--text-primary);
+        }
+
+        .modal-close:active {
+            transform: scale(0.92);
+        }
+
+        .modal-close:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.16);
+            outline-offset: 1px;
+        }
+
+        #clientForm {
+            width: 100%;
+            max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 92px);
+
+            padding:
+                18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #clientForm::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #clientForm::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 20px;
+        }
+
+        @media (max-width: 360px) {
+            .modal {
+                padding-left: 8px;
+                padding-right: 8px;
+                padding-bottom:
+                    calc(8px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .modal-content {
+                border-radius: 20px;
+            }
+
+            .modal-header {
+                min-height: 62px;
+                padding: 13px 14px;
+            }
+
+            .modal-header h2 {
+                font-size: 18px;
+            }
+
+            #clientForm {
+                padding:
+                    15px 14px calc(15px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .btn-group {
+                width: calc(100% + 28px);
+                margin:
+                    18px -14px -15px;
+                padding:
+                    11px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .btn {
+                padding-left: 9px;
+                padding-right: 9px;
+                font-size: 13px;
+            }
+        }
+
+        /* ========== HISTORY MODAL ========== */
+
+        .history-modal-content {
+            width: 100%;
+            max-width: 460px;
+            height: auto;
+
+            max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+
+            display: flex;
+            flex-direction: column;
+
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .history-modal-content .modal-header {
+            flex: 0 0 auto;
+        }
+
+        .history-modal-content .modal-header h2 {
+            font-size: 18px;
+        }
+
+        .history-controls {
+            width: 100%;
+            flex: 0 0 auto;
+            padding: 14px 18px;
+
+            background: #ffffff;
+            border-bottom: 1px solid #edf1f5;
+        }
+
+        .history-controls>label {
+            display: block;
+            margin-bottom: 7px;
+
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .history-month-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) 44px;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-month-row input {
+            width: 100%;
+            min-width: 0;
+            height: 44px;
+            padding: 0 10px;
+
+            border: 1px solid #dbe2ea;
+            border-radius: 13px;
+
+            background: #ffffff;
+            color: var(--text-primary);
+
+            font-family: inherit;
+            font-size: 16px;
+            text-align: center;
+
+            outline: none;
+        }
+
+        .history-month-row input:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .history-month-btn {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+
+            background: #f1f5f9;
+            color: #334155;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.15s ease,
+                background-color 0.15s ease;
+        }
+
+        .history-month-btn:active {
+            transform: scale(0.92);
+        }
+
+        .history-month-btn:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.16);
+            outline-offset: 1px;
+        }
+
+        /* ========== CLIENT FORM ========== */
+
+        .form-group {
+            width: 100%;
+            min-width: 0;
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+
+            font-size: 13px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            min-height: 50px;
+
+            padding: 12px 14px;
+
+            border: 1px solid #dbe2ea;
+            border-radius: 14px;
+
+            background: #ffffff;
+            color: var(--text-primary);
+
+            font-family: inherit;
+            font-size: 16px;
+            line-height: 1.4;
+
+            outline: none;
+            box-shadow: none;
+
+            appearance: none;
+            -webkit-appearance: none;
+
+            transition:
+                border-color 0.15s ease,
+                box-shadow 0.15s ease,
+                background-color 0.15s ease;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: var(--text-tertiary);
+            opacity: 1;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-group input:disabled,
+        .form-group select:disabled,
+        .form-group textarea:disabled {
+            background: #f1f5f9;
+            color: var(--text-tertiary);
+            cursor: not-allowed;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group:has(select) {
+            position: relative;
+        }
+
+        .form-group:has(select)::after {
+            content: "\f078";
+            position: absolute;
+            right: 15px;
+            bottom: 17px;
+
+            font-family: "Font Awesome 6 Free";
+            font-size: 12px;
+            font-weight: 900;
+            color: var(--text-secondary);
+
+            pointer-events: none;
+        }
+
+        .form-group select {
+            padding-right: 42px;
+        }
+
+        .select-field {
+            position: relative;
+            width: 100%;
+        }
+
+        .select-field select {
+            padding-right: 42px;
+        }
+
+        .select-field>i {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+
+            font-size: 12px;
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #1e40af);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        /* ========== FORM BUTTONS ========== */
+
+        .btn-group {
+            position: sticky;
+            bottom: -18px;
+            z-index: 2;
+
+            width: calc(100% + 36px);
+            margin:
+                20px -18px -18px;
+            padding:
+                12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+            gap: 10px;
+
+            background: rgba(255, 255, 255, 0.98);
+            border-top: 1px solid #edf1f5;
+        }
+
+        .btn {
+            width: 100%;
+            min-width: 0;
+            min-height: 48px;
+            padding: 11px 14px;
+
+            border: none;
+            border-radius: 14px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.2;
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.15s ease,
+                background-color 0.15s ease,
+                box-shadow 0.15s ease;
+        }
+
+        .btn i {
+            flex-shrink: 0;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 7px 18px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #eef2f7;
+            color: #334155;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.16);
+            outline-offset: 2px;
+        }
+
+        /* ========== TABLE ========== */
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ========== TOAST ========== */
+
+        .toast {
+            position: fixed;
+            bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 26px);
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: var(--text-primary);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s ease;
+            max-width: 85%;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ========== RESPONSIVE ========== */
+
+        @media (hover: hover) {
+            .nav-item:hover {
+                color: var(--primary-color);
+            }
+
+            .center-btn:hover {
+                transform: translateY(-4px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            section {
+                scroll-margin-top: 100px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .bottom-nav {
+                width: calc(100% - 16px);
+                grid-template-columns: 1fr 1fr 60px 1fr 1fr;
+                padding-left: 5px;
+                padding-right: 5px;
+            }
+
+            .nav-center {
+                width: 60px;
+                height: 60px;
+            }
+
+            .center-btn {
+                width: 52px;
+                height: 52px;
+                border-radius: 17px;
+                font-size: 19px;
+            }
+
+            .nav-item i {
+                font-size: 18px;
+            }
+
+            .nav-item span {
+                font-size: 9px;
+            }
+        }
+
+        /* ========== MILK ENTRY SHEET ========== */
+
+        .milk-sheet-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+
+            padding-top: env(safe-area-inset-top, 0px);
+
+            background: rgba(15, 23, 42, 0.48);
+
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+
+            transition:
+                opacity 0.2s ease,
+                visibility 0.2s ease;
+        }
+
+        .milk-sheet-overlay.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .milk-sheet {
+            position: relative;
+
+            width: 100%;
+            max-width: var(--phone-width);
+            max-height: calc(var(--app-viewport-height, 100dvh) - env(safe-area-inset-top, 0px) - 8px);
+
+            display: flex;
+            flex-direction: column;
+
+            padding: 0;
+
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-bottom: none;
+            border-radius: 24px 24px 0 0;
+
+            box-shadow: 0 -18px 45px rgba(15, 23, 42, 0.18);
+
+            overflow: hidden;
+
+            transform: translateY(100%);
+            transition: transform 0.24s ease;
+        }
+
+        .milk-sheet-overlay.show .milk-sheet {
+            transform: translateY(0);
+        }
+
+        .milk-sheet::before {
+            content: "";
+            width: 44px;
+            height: 4px;
+            flex: 0 0 auto;
+
+            margin: 9px auto 3px;
+
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        .sheet-header {
+            position: relative;
+            z-index: 3;
+
+            width: 100%;
+            min-width: 0;
+            flex: 0 0 auto;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+
+            margin: 0;
+            padding: 13px 18px 14px;
+
+            background: #f8fafc;
+            border-bottom: 1px solid #e8edf3;
+        }
+
+        .sheet-header>div {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sheet-header h2 {
+            margin: 0;
+
+            font-size: 21px;
+            line-height: 1.3;
+            font-weight: 700;
+            color: var(--text-primary);
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sheet-header p {
+            margin: 3px 0 0;
+
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sheet-close {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            padding: 0;
+
+            border: none;
+            border-radius: 13px;
+
+            background: #e9eef5;
+            color: #334155;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 16px;
+            cursor: pointer;
+
+            transition:
+                transform 0.15s ease,
+                background-color 0.15s ease;
+        }
+
+        .sheet-close:active {
+            transform: scale(0.92);
+        }
+
+        .sheet-close:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.16);
+            outline-offset: 1px;
+        }
+
+        #milkEntryForm {
+            width: 100%;
+            min-width: 0;
+            min-height: 0;
+            flex: 1;
+
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+
+            padding:
+                16px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            scroll-padding-bottom: 96px;
+        }
+
+        #milkEntryForm::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #milkEntryForm::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 20px;
+        }
+
+        .sheet-field {
+            width: 100%;
+            min-width: 0;
+
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .sheet-field label {
+            font-size: 13px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .sheet-field select,
+        .sheet-field input {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            height: 50px;
+
+            padding: 0 14px;
+
+            border: 1px solid #dbe2ea;
+            border-radius: 14px;
+
+            background: #ffffff;
+            color: var(--text-primary);
+
+            font-family: inherit;
+            font-size: 16px;
+            line-height: 1.4;
+
+            outline: none;
+            box-shadow: none;
+
+            appearance: none;
+            -webkit-appearance: none;
+
+            transition:
+                border-color 0.15s ease,
+                box-shadow 0.15s ease;
+        }
+
+        .sheet-field input:focus,
+        .sheet-field select:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .milk-input-grid {
+            width: 100%;
+            min-width: 0;
+
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .milk-input-card {
+            width: 100%;
+            min-width: 0;
+            padding: 14px 10px;
+
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 17px;
+
+            text-align: center;
+
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+
+        .milk-input-card span {
+            display: block;
+            margin-bottom: 5px;
+
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .milk-input-card input {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            height: 46px;
+            padding: 0 4px;
+
+            border: none;
+            outline: none;
+            background: transparent;
+
+            font-family: inherit;
+            font-size: 26px;
+            line-height: 1;
+            font-weight: 700;
+            text-align: center;
+            color: var(--text-primary);
+
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+
+        .milk-input-card input::-webkit-outer-spin-button,
+        .milk-input-card input::-webkit-inner-spin-button {
+            margin: 0;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .milk-input-card input:focus {
+            border-radius: 10px;
+            background: #f8fafc;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .milk-input-card small {
+            display: block;
+            margin-top: 4px;
+
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--text-tertiary);
+        }
+
+        .milk-input-card.cow {
+            border-color: #bfdbfe;
+        }
+
+        .milk-input-card.buffalo {
+            border-color: #fde68a;
+        }
+
+        .milk-input-card.is-hidden {
+            display: none;
+        }
+
+        .milk-input-grid.single-column {
+            grid-template-columns: 1fr;
+        }
+
+        .milk-total-card {
+            width: 100%;
+            min-width: 0;
+            padding: 15px 16px;
+
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: center;
+            gap: 12px;
+
+            background: var(--primary-color);
+            color: #ffffff;
+
+            border-radius: 17px;
+            box-shadow: 0 7px 18px rgba(37, 99, 235, 0.18);
+        }
+
+        .milk-total-card>div {
+            min-width: 0;
+        }
+
+        .milk-total-card>div:last-child {
+            text-align: right;
+        }
+
+        .milk-total-card span {
+            display: block;
+
+            font-size: 11px;
+            line-height: 1.4;
+            opacity: 0.84;
+        }
+
+        .milk-total-card strong {
+            display: block;
+            max-width: 100%;
+            margin-top: 3px;
+
+            font-size: 20px;
+            line-height: 1.3;
+            font-weight: 700;
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .milk-save-btn {
+            position: sticky;
+            bottom: calc(-16px - env(safe-area-inset-bottom, 0px));
+            z-index: 4;
+
+            width: calc(100% + 36px);
+            min-width: 0;
+            min-height: 54px;
+
+            margin:
+                4px -18px calc(-16px - env(safe-area-inset-bottom, 0px));
+
+            padding:
+                12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            border-radius: 0;
+
+            background: var(--primary-color);
+            color: #ffffff;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.3;
+            font-weight: 600;
+
+            cursor: pointer;
+
+            box-shadow: 0 -8px 20px rgba(15, 23, 42, 0.08);
+
+            transition:
+                background-color 0.15s ease,
+                transform 0.15s ease;
+        }
+
+        .milk-save-btn:active {
+            transform: scale(0.98);
+        }
+
+        .milk-save-btn:focus-visible {
+            outline: 3px solid rgba(255, 255, 255, 0.38);
+            outline-offset: -5px;
+        }
+
+        @media (max-width: 360px) {
+            .milk-sheet {
+                border-radius: 20px 20px 0 0;
+            }
+
+            .sheet-header {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .sheet-header h2 {
+                font-size: 19px;
+            }
+
+            #milkEntryForm {
+                gap: 12px;
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .milk-input-grid {
+                gap: 8px;
+            }
+
+            .milk-input-card {
+                padding: 12px 7px;
+                border-radius: 15px;
+            }
+
+            .milk-input-card input {
+                font-size: 23px;
+            }
+
+            .milk-total-card {
+                padding: 13px 14px;
+            }
+
+            .milk-total-card strong {
+                font-size: 18px;
+            }
+
+            .milk-save-btn {
+                width: calc(100% + 28px);
+                margin-left: -14px;
+                margin-right: -14px;
+            }
+        }
+
+        .history-scroll-area {
+            width: 100%;
+            min-height: 0;
+            flex: 1;
+
+            padding:
+                14px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .history-scroll-area::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .history-scroll-area::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 20px;
+        }
+
+        .history-table-wrapper {
+            width: 100%;
+            margin: 0;
+            overflow-x: auto;
+
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+
+            background: #ffffff;
+
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .history-table {
+            width: 100%;
+            min-width: 520px;
+
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 11px 10px;
+
+            border-bottom: 1px solid #edf1f5;
+
+            font-size: 12px;
+            line-height: 1.4;
+
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .history-table th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+
+            background: #f8fafc;
+            color: #475569;
+
+            font-weight: 600;
+        }
+
+        .history-table td {
+            color: var(--text-primary);
+        }
+
+        .history-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .history-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .history-table th:not(:first-child),
+        .history-table td:not(:first-child) {
+            text-align: right;
+        }
+
+        .history-table th:last-child,
+        .history-table td:last-child {
+            text-align: center;
+        }
+
+        .history-delete-btn {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+
+            border: none;
+            border-radius: 10px;
+
+            background: #fef2f2;
+            color: #dc2626;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.15s ease,
+                background-color 0.15s ease;
+        }
+
+        .history-delete-btn:hover {
+            background: #fee2e2;
+        }
+
+        .history-delete-btn:active {
+            transform: scale(0.9);
+        }
+
+        .history-summary {
+            width: 100%;
+            min-width: 0;
+
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+
+            margin-top: 14px;
+        }
+
+        .history-summary>div {
+            min-width: 0;
+            padding: 13px 14px;
+
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+        }
+
+        .history-summary span {
+            display: block;
+
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .history-summary strong {
+            display: block;
+            max-width: 100%;
+            margin-top: 4px;
+
+            font-size: 17px;
+            line-height: 1.3;
+            font-weight: 700;
+            color: var(--text-primary);
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-empty {
+            width: 100%;
+            padding: 34px 18px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            text-align: center;
+
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+        }
+
+        .history-empty i {
+            font-size: 26px;
+            color: var(--text-tertiary);
+        }
+
+        .history-empty strong {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .history-empty span {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* ========== REPORTS PAGE ========== */
+
+        .reports-summary {
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 360px) {
+            .history-modal-content {
+                border-radius: 20px 20px 0 0;
+            }
+
+            .history-controls {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .history-scroll-area {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .history-month-row {
+                grid-template-columns: 40px minmax(0, 1fr) 40px;
+                gap: 7px;
+            }
+
+            .history-month-btn {
+                width: 40px;
+                height: 40px;
+            }
+
+            .history-month-row input {
+                height: 40px;
+            }
+
+            .history-summary {
+                gap: 8px;
+            }
+
+            .history-summary>div {
+                padding: 11px;
+            }
+
+            .history-summary strong {
+                font-size: 15px;
+            }
+        }
+
+        .report-filter-card {
+            width: 100%;
+            min-width: 0;
+            margin: 0 0 16px;
+            padding: 16px;
+
+            background: #ffffff;
+            border: 1px solid #e5eaf0;
+            border-radius: 20px;
+
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        .report-filter-card .section-title {
+            margin-bottom: 14px;
+        }
+
+        .report-filter-card .section-title h3 {
+            margin: 0;
+
+            font-size: 17px;
+            line-height: 1.4;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .report-filter-grid {
+            width: 100%;
+            min-width: 0;
+
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .report-filter-grid .form-group {
+            min-width: 0;
+            margin: 0;
+        }
+
+        .report-filter-grid .form-group label {
+            margin-bottom: 6px;
+
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .report-filter-grid input,
+        .report-filter-grid select {
+            width: 100%;
+            min-width: 0;
+            height: 48px;
+
+            padding: 0 13px;
+
+            border: 1px solid #dbe2ea;
+            border-radius: 13px;
+
+            background: #ffffff;
+            color: var(--text-primary);
+
+            font-size: 16px;
+        }
+
+        .report-filter-wide {
+            grid-column: 1 / -1;
+        }
+
+        .report-filter-actions {
+            width: 100%;
+            min-width: 0;
+
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+            gap: 10px;
+
+            margin-top: 16px;
+        }
+
+        .report-filter-actions .btn {
+            min-height: 46px;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+
+        .report-results-card {
+            width: 100%;
+            min-width: 0;
+            padding: 16px;
+
+            background: #ffffff;
+            border: 1px solid #e5eaf0;
+            border-radius: 20px;
+
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        .report-results-header {
+            width: 100%;
+            min-width: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+
+            margin-bottom: 14px;
+        }
+
+        .report-results-header>div {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .report-results-header h3 {
+            margin: 0;
+
+            font-size: 17px;
+            line-height: 1.4;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .report-results-header span {
+            display: block;
+            margin-top: 2px;
+
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .report-print-btn {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+
+
+            padding: 0;
+
+            border: 1px solid #dbe2ea;
+            border-radius: 13px;
+
+            background: #f8fafc;
+            color: var(--primary-color);
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+        }
+
+        .report-print-btn:active {
+            transform: scale(0.92);
+        }
+
+        .report-table-wrapper {
+            width: 100%;
+            margin: 0;
+
+            overflow-x: auto;
+            overflow-y: hidden;
+
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .report-table {
+            width: 100%;
+            min-width: 610px;
+
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 11px 10px;
+
+            border-bottom: 1px solid #edf1f5;
+
+            font-size: 12px;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+
+        .report-table th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .report-table td {
+            color: var(--text-primary);
+        }
+
+        .report-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .report-table th:nth-child(n + 3),
+        .report-table td:nth-child(n + 3) {
+            text-align: right;
+        }
+
+        .report-table td:nth-last-child(1),
+        .report-table td:nth-last-child(2) {
+            font-weight: 600;
+        }
+
+        .report-table td:last-child {
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 360px) {
+
+            .report-filter-card,
+            .report-results-card {
+                padding: 14px;
+                border-radius: 18px;
+            }
+
+            .report-filter-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .report-filter-wide {
+                grid-column: auto;
+            }
+
+            .report-filter-actions {
+                gap: 8px;
+            }
+
+            .report-results-header h3 {
+                font-size: 16px;
+            }
+
+            .report-table th,
+            .report-table td {
+                padding: 10px 9px;
+                font-size: 11px;
+            }
+        }
+
+        /* ========== MORE / SETTINGS PAGE ========== */
+
+        .settings-section {
+            width: 100%;
+            min-width: 0;
+            padding-top: 2px;
+        }
+
+        .settings-heading {
+            margin-bottom: 18px;
+        }
+
+        .settings-heading h2 {
+            margin: 0;
+
+            font-size: 22px;
+            line-height: 1.3;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .settings-heading p {
+            margin: 4px 0 0;
+
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .settings-group {
+            width: 100%;
+            min-width: 0;
+            margin-bottom: 18px;
+
+            overflow: hidden;
+
+            background: #ffffff;
+            border: 1px solid #e5eaf0;
+            border-radius: 20px;
+
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        .settings-group-label {
+            display: block;
+            padding: 13px 16px 9px;
+
+            font-size: 11px;
+            line-height: 1.4;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+        }
+
+        .settings-item {
+            width: 100%;
+            min-width: 0;
+            min-height: 70px;
+            padding: 12px 15px;
+
+            border: none;
+            border-top: 1px solid #edf1f5;
+            background: #ffffff;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            font-family: inherit;
+            text-align: left;
+
+            cursor: pointer;
+
+            transition:
+                background-color 0.15s ease,
+                transform 0.15s ease;
+        }
+
+        .settings-group-label+.settings-item {
+            border-top: none;
+        }
+
+        .settings-item:active {
+            background: #f8fafc;
+            transform: scale(0.99);
+        }
+
+        .settings-item:focus-visible {
+            position: relative;
+            z-index: 1;
+
+            outline: 3px solid rgba(37, 99, 235, 0.16);
+            outline-offset: -3px;
+        }
+
+        .settings-icon {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+
+            border-radius: 14px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 17px;
+        }
+
+        .settings-icon-backup {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .settings-icon-refresh {
+            background: #eff6ff;
+            color: var(--primary-color);
+        }
+
+        .settings-icon-danger {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .settings-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .settings-content strong {
+            display: block;
+
+            font-size: 14px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .settings-content small {
+            display: block;
+            max-width: 100%;
+            margin-top: 2px;
+
+            font-size: 11px;
+            line-height: 1.45;
+            color: var(--text-secondary);
+
+            white-space: normal;
+        }
+
+        .settings-arrow {
+            flex: 0 0 auto;
+
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .settings-item-danger .settings-content strong {
+            color: #b91c1c;
+        }
+
+        .settings-danger-group {
+            border-color: #fecaca;
+        }
+
+        .app-info-card {
+            width: 100%;
+            min-width: 0;
+            margin-top: 22px;
+            padding: 16px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+        }
+
+        .app-info-logo {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+
+            border-radius: 14px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #eff6ff;
+            color: var(--primary-color);
+
+            font-size: 18px;
+        }
+
+        .app-info-card>div:last-child {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .app-info-card strong {
+            display: block;
+
+            font-size: 14px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .app-info-card span {
+            display: block;
+            margin-top: 2px;
+
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .app-info-card small {
+            display: block;
+            margin-top: 3px;
+
+            font-size: 10px;
+            line-height: 1.4;
+            color: var(--text-tertiary);
+        }
+
+        .settings-item:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .settings-item:disabled:active {
+            transform: none;
+            background: #ffffff;
+        }
+
+        @media (max-width: 360px) {
+            .settings-heading h2 {
+                font-size: 20px;
+            }
+
+            .settings-group {
+                border-radius: 18px;
+            }
+
+            .settings-item {
+                min-height: 66px;
+                padding: 11px 13px;
+                gap: 10px;
+            }
+
+            .settings-icon {
+                width: 40px;
+                height: 40px;
+                flex-basis: 40px;
+                border-radius: 13px;
+                font-size: 16px;
+            }
+
+            .settings-content strong {
+                font-size: 13px;
+            }
+
+            .settings-content small {
+                font-size: 10px;
+            }
+
+            .app-info-card {
+                padding: 14px;
+                border-radius: 16px;
+            }
+        }
+
+        /* ========== BACKUP & RESTORE MODAL ========== */
+
+        .backup-modal-content {
+            width: 100%;
+            max-width: 440px;
+
+            max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+
+            display: flex;
+            flex-direction: column;
+
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .backup-modal-body {
+            width: 100%;
+            min-height: 0;
+            flex: 1;
+
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+
+            padding:
+                16px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .backup-modal-body::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .backup-modal-body::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        .backup-option-card {
+            width: 100%;
+            min-width: 0;
+            padding: 16px;
+
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+
+        .backup-option-header {
+            width: 100%;
+            min-width: 0;
+
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+
+            margin-bottom: 15px;
+        }
+
+        .backup-option-header>div {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .backup-option-header h3 {
+            margin: 0;
+
+            font-size: 15px;
+            line-height: 1.4;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .backup-option-header p {
+            margin: 4px 0 0;
+
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .backup-option-icon {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 14px;
+            font-size: 17px;
+        }
+
+        .export-icon {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .restore-icon {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .backup-action-btn {
+            width: 100%;
+            min-height: 48px;
+        }
+
+        .visually-hidden-file {
+            position: absolute;
+
+            width: 1px;
+            height: 1px;
+
+            padding: 0;
+            margin: -1px;
+
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .backup-file-picker {
+            width: 100%;
+            min-width: 0;
+            min-height: 72px;
+            padding: 13px 14px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 15px;
+
+            background: #f8fafc;
+            color: var(--text-primary);
+
+            cursor: pointer;
+
+            transition:
+                border-color 0.15s ease,
+                background-color 0.15s ease,
+                transform 0.15s ease;
+        }
+
+        .backup-file-picker:hover {
+            border-color: #60a5fa;
+            background: #eff6ff;
+        }
+
+        .backup-file-picker:active {
+            transform: scale(0.99);
+        }
+
+        .backup-file-picker>i {
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+
+            background: #ffffff;
+            color: var(--primary-color);
+
+            font-size: 15px;
+        }
+
+        .backup-file-picker span {
+            min-width: 0;
+        }
+
+        .backup-file-picker strong {
+            display: block;
+
+            font-size: 13px;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .backup-file-picker small {
+            display: block;
+            margin-top: 2px;
+
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .visually-hidden-file:focus-visible+.backup-file-picker {
+            outline: 3px solid rgba(37, 99, 235, 0.16);
+            outline-offset: 2px;
+        }
+
+        .selected-backup-file {
+            width: 100%;
+            min-width: 0;
+            margin-top: 10px;
+            padding: 11px 12px;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 14px;
+        }
+
+        .selected-backup-file[hidden] {
+            display: none;
+        }
+
+        .selected-backup-file>i {
+            flex: 0 0 auto;
+            color: #16a34a;
+            font-size: 16px;
+        }
+
+        .selected-backup-file>span {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .selected-backup-file strong {
+            display: block;
+            max-width: 100%;
+
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: #166534;
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .selected-backup-file small {
+            display: block;
+            margin-top: 2px;
+
+            font-size: 10px;
+            line-height: 1.4;
+            color: #15803d;
+        }
+
+        .remove-backup-file {
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
+            padding: 0;
+
+            border: none;
+            border-radius: 10px;
+
+            background: #dcfce7;
+            color: #15803d;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+        }
+
+        .remove-backup-file:active {
+            transform: scale(0.9);
+        }
+
+        .restore-warning {
+            width: 100%;
+            min-width: 0;
+            margin: 12px 0;
+            padding: 11px 12px;
+
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 13px;
+        }
+
+        .restore-warning i {
+            flex: 0 0 auto;
+            margin-top: 2px;
+
+            font-size: 13px;
+            color: #ea580c;
+        }
+
+        .restore-warning p {
+            margin: 0;
+
+            font-size: 11px;
+            line-height: 1.5;
+            color: #9a3412;
+        }
+
+        .backup-action-btn:disabled {
+            background: #cbd5e1;
+            color: #64748b;
+
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .backup-action-btn:disabled:active {
+            transform: none;
+        }
+
+        @media (max-width: 360px) {
+            .backup-modal-body {
+                padding-left: 14px;
+                padding-right: 14px;
+                gap: 12px;
+            }
+
+            .backup-option-card {
+                padding: 14px;
+                border-radius: 16px;
+            }
+
+            .backup-option-header {
+                gap: 10px;
+            }
+
+            .backup-option-icon {
+                width: 38px;
+                height: 38px;
+                flex-basis: 38px;
+
+                border-radius: 12px;
+                font-size: 15px;
+            }
+
+            .backup-file-picker {
+                min-height: 66px;
+                padding: 11px 12px;
+            }
+
+            .backup-action-btn {
+                font-size: 13px;
+            }
+        }
+
+        body.keyboard-open .bottom-nav {
+            transform: translateY(110%);
+            pointer-events: none;
+        }
+
+        .bottom-nav {
+            transition: transform 0.2s ease;
+        }
+
+        body.overlay-open .bottom-nav {
+            transform: translateY(110%);
+            pointer-events: none;
+        }
+
+        body.overlay-open {
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        body.overlay-open .app-content {
+            pointer-events: none;
+        }
+
+        body.overlay-open .modal,
+        body.overlay-open .milk-sheet-overlay {
+            pointer-events: auto;
+        }
+
+        @media (max-width: 480px) {
+            .app-content {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .app-content {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .stats-grid,
+            .client-grid {
+                gap: 9px;
+            }
+        }
+
+        @media (max-width: 340px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .client-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .client-grid {
+            grid-template-columns: 1fr;
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            .modal {
+                align-items: center;
+            }
+
+            .modal-content,
+            .history-modal-content,
+            .backup-modal-content {
+                max-height: calc(100dvh - 16px);
+                border-radius: 18px;
+            }
+
+            .milk-sheet {
+                max-height: calc(100dvh - 4px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .page-heading {
+            width: 100%;
+            min-width: 0;
+            margin-bottom: 16px;
+        }
+
+        .page-heading h2 {
+            margin: 0;
+
+            font-size: 21px;
+            line-height: 1.3;
+            font-weight: 700;
+        }
+
+        .page-heading p {
+            margin: 4px 0 0;
+
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .section-title {
+            width: 100%;
+            min-width: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+
+            margin-bottom: 12px;
+        }
+
+        .section-title>div {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .section-title h3 {
+            margin: 0;
+
+            font-size: 16px;
+            line-height: 1.4;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .section-title p,
+        .section-title span {
+            display: block;
+            margin: 2px 0 0;
+
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        label,
+        .form-label {
+            display: block;
+
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-help {
+            display: block;
+            margin-top: 5px;
+
+            font-size: 10px;
+            line-height: 1.45;
+            color: var(--text-secondary);
+        }
+
+        .form-error {
+            display: block;
+            margin-top: 5px;
+
+            font-size: 10px;
+            line-height: 1.45;
+            font-weight: 500;
+            color: var(--danger-color);
+        }
+
+        button,
+        .btn {
+            font-family: inherit;
+            font-weight: 600;
+            letter-spacing: 0;
+        }
+
+        .btn {
+            font-size: 14px;
+            line-height: 1.25;
+        }
+
+        .icon-button {
+            font-size: 15px;
+        }
+
+        .numeric-value {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+        }
+
+        .stat-card strong,
+        .milk-total-card strong,
+        .history-summary strong,
+        .client-summary strong,
+        .report-table td:nth-last-child(-n + 2) {
+            font-variant-numeric: tabular-nums;
+        }
+
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 23px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+
+            .page-heading h2 {
+                font-size: 19px;
+            }
+
+            .section-title h3 {
+                font-size: 15px;
+            }
+
+            .stat-card strong {
+                font-size: 19px;
+            }
+
+            .client-summary-value {
+                font-size: 16px;
+            }
+        }
+    
+
+        /* ========== FINAL STABILITY & CLEANUP OVERRIDES ========== */
+        :root {
+            --page-padding: 16px;
+            --header-height: 114px;
+            --bottom-nav-height: 74px;
+            --background-color: var(--app-background);
+        }
+
+        .app-content {
+            padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 12px);
+            padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 34px);
+        }
+
+        body.keyboard-open .bottom-nav,
+        body.overlay-open .bottom-nav,
+        body.sheet-open .bottom-nav,
+        body.modal-open .bottom-nav {
+            transform: translateX(-50%) translateY(140%);
+            pointer-events: none;
+        }
+
+        .bottom-nav { transition: transform var(--transition-normal); }
+        button:disabled, .btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+        button:disabled:active, .btn:disabled:active { transform: none; }
+
+        .history-totals-card {
+            margin-top: 14px;
+            padding: 14px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-medium);
+        }
+        .history-totals-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .history-totals-grid > div { min-width: 0; }
+        .history-totals-grid small { display:block; color:var(--text-secondary); font-size:10px; }
+        .history-totals-grid strong { display:block; margin-top:4px; font-size:17px; color:var(--text-primary); }
+        #historyMilkTotal, #historyAmountTotal { color: var(--primary-color); }
+
+        .report-results-card { margin-top:16px; }
+        .report-table { min-width: 640px; }
+        .clear-search.is-hidden { display:none; }
+
+        @media (hover: none) {
+            .header-btn:hover, .btn-primary:hover, .btn-secondary:hover, .modal-close:hover, .clear-search:hover {
+                transform: none;
+            }
+        }
+        @media (max-width: 380px) {
+            :root { --page-padding: 12px; --header-height: 108px; }
+            .app-content { padding-left:12px; padding-right:12px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+</style>
+</head>
+<body>
+<!-- ========== APP SHELL ========== -->
+<div class="app-shell">
+<!-- HEADER -->
+<header class="app-header" id="appHeader">
+<div class="header-glass">
+<div class="header-left">
+<span class="greeting" id="greeting">Good Morning</span>
+<h1 class="app-title">Dairy Record</h1>
+<span class="today-date" id="todayDate">Tuesday, 9 July</span>
+</div>
+<div class="header-right">
+<button class="header-btn" id="searchToggle" title="Search clients" type="button">
+<i class="fa-solid fa-magnifying-glass"></i>
+</button>
+<button class="header-btn" id="menuToggle" title="More options" type="button">
+<i class="fa-solid fa-bars"></i>
+</button>
+</div>
+</div>
+</header>
+<!-- HEADER SEARCH OVERLAY -->
+<div class="search-container" id="searchContainer">
+<div class="search-box-glass">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="Search clients" autocomplete="off" enterkeyhint="search" id="headerSearchClient" placeholder="Search clients..." type="text"/>
+<button class="search-close" id="closeSearch" type="button">
+<i class="fa-solid fa-xmark"></i>
+</button>
+</div>
+</div>
+<!-- MAIN CONTENT -->
+<main class="app-content">
+<!-- DASHBOARD PAGE -->
+<section class="app-page active" id="dashboardPage">
+<!-- Today's snapshot -->
+<section class="mobile-dashboard">
+<div class="hero-card">
+<div class="hero-top">
+<div class="page-heading">
+<h2>Clients</h2>
+<p>Manage your dairy customers.</p>
+</div>
+<span>Today's Collection</span>
+<div class="hero-icon">🥛</div>
+</div>
+<h1 id="todayCollection">0 L</h1>
+<small>Fresh milk collected today</small>
+</div>
+<div class="stats-grid">
+<div class="mini-card">
+<span>Income</span>
+<h2 id="todayIncome">₹0</h2>
+</div>
+<div class="mini-card">
+<span>Clients</span>
+<h2 id="totalClients">0</h2>
+</div>
+</div>
+</section>
+<!-- Home Search -->
+<section class="home-search">
+<div class="mobile-search-box">
+<i aria-hidden="true" class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="Search clients" autocomplete="off" enterkeyhint="search" id="dashboardSearchClient" placeholder="Search clients" type="search"/>
+<button aria-label="Clear client search" class="is-hidden clear-search" id="clearSearch" type="button">
+<i aria-hidden="true" class="fa-solid fa-xmark"></i>
+</button>
+</div>
+</section>
+<!-- Clients Grid -->
+<section class="client-grid" id="clientGrid"></section>
+<!-- Empty State -->
+<section class="empty-state" id="emptyState">
+<div class="empty-animation">🐄</div>
+<h3>No Clients Yet</h3>
+<p>Add your first customer to start dairy tracking.</p>
+<button class="btn btn-primary" onclick="openClientModal()" type="button">
+<i class="fa-solid fa-user-plus"></i>
+                        Add Client
+                    </button>
+</section>
+<!-- Quick Actions (dashboard only) -->
+<section class="report-filter-card">
+<div class="section-title">
+<h3>Quick Actions</h3>
+<span>One tap access</span>
+</div>
+<div class="action-grid">
+<button class="action-card" onclick="openClientModal()" type="button">
+<div class="action-icon blue">
+<i class="fa-solid fa-user-plus"></i>
+</div>
+<div class="action-content">
+<h4>Add Client</h4>
+<p>Create new customer</p>
+</div>
+</button>
+<button class="action-card" onclick="navigateTo('reportsPage')" type="button">
+<div class="action-icon green">
+<i class="fa-solid fa-chart-column"></i>
+</div>
+<div class="action-content">
+<h4>Reports</h4>
+<p>Daily &amp; Monthly</p>
+</div>
+</button>
+<button class="action-card" onclick="openBackupModal()" type="button">
+<div class="action-icon orange">
+<i class="fa-solid fa-cloud-arrow-up"></i>
+</div>
+<div class="action-content">
+<h4>Backup</h4>
+<p>Export / Import</p>
+</div>
+</button>
+</div>
+</section>
+</section>
+<!-- CLIENTS PAGE -->
+<section class="app-page" id="clientsPage">
+<section class="mobile-dashboard reports-summary">
+<div class="stats-grid">
+<div class="mini-card">
+<span>Total Clients</span>
+<h2 id="clientsCount">0</h2>
+</div>
+<div class="mini-card">
+<span>Total Daily</span>
+<h2 id="clientsDailyCollection">0 L</h2>
+</div>
+</div>
+</section>
+<section class="home-search">
+<div class="mobile-search-box">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input autocomplete="off" id="clientsSearchClient" placeholder="Search clients..." type="text"/>
+<button aria-label="Clear client search" class="is-hidden clear-search" id="clientsClearSearch" type="button">
+<i class="fa-solid fa-xmark"></i>
+</button>
+</div>
+</section>
+<section class="client-grid" id="clientsGrid"></section>
+<section class="empty-state" id="clientsEmptyState">
+<div class="empty-animation">🐄</div>
+<h3>No Clients</h3>
+<p>Start by adding your first client</p>
+<button class="btn btn-primary" onclick="openClientModal()" type="button">
+<i class="fa-solid fa-user-plus"></i>
+                        Add Client
+                    </button>
+</section>
+</section>
+<!-- REPORTS PAGE -->
+<section class="app-page" id="reportsPage">
+<section class="report-results-card"><div class="report-results-header"><div><h3>Report Records</h3><span id="reportRecordCount">0 records</span></div><button aria-label="Print report" class="report-print-btn" onclick="printReport()" type="button"><i aria-hidden="true" class="fa-solid fa-print"></i></button></div>
+<div class="stats-grid">
+<div class="mini-card">
+<span>Total Milk</span>
+<h2 id="reportTotalMilk">0 L</h2>
+</div>
+<div class="mini-card">
+<span>Total Income</span>
+<h2 id="reportTotalIncome">₹0</h2>
+</div>
+</div>
+</section>
+<section class="quick-actions">
+<div class="section-title">
+<h3>Report Filters</h3>
+</div>
+<div class="report-filter-grid">
+<!-- Report Type -->
+<!-- Client -->
+<!-- Daily Date -->
+<!-- Month -->
+<!-- From Date -->
+<!-- To Date -->
+</div>
+<div class="form-group">
+<label>Report Type</label>
+<select id="reportType">
+<option value="daily">Daily</option>
+<option value="monthly">Monthly</option>
+<option value="range">Date Range</option>
+</select>
+</div>
+<div class="form-group">
+<label>Client</label>
+<select id="reportClient">
+<option value="all">All Clients</option>
+</select>
+</div>
+<div class="form-group report-filter-wide" id="dailyDateWrapper">
+<label>Date</label>
+<input id="reportDate" type="date"/>
+</div>
+<div class="form-group report-filter-wide" id="monthlyWrapper">
+<label>Month</label>
+<input id="reportMonth" type="month"/>
+</div>
+<div class="form-group" id="fromDateWrapper" style="display: none;">
+<label>From Date</label>
+<input id="reportFrom" type="date"/>
+</div>
+<div class="form-group" id="toDateWrapper" style="display: none;">
+<label>To Date</label>
+<input id="reportTo" type="date"/>
+</div>
+<div class="report-filter-actions">
+<button class="btn btn-secondary" id="resetReportFilters" type="button">
+<i class="fa-solid fa-rotate-left"></i>
+                            Reset
+                        </button>
+<button class="btn btn-primary" id="applyReportFilters" type="button">
+<i class="fa-solid fa-filter"></i>
+                            Apply
+                        </button>
+</div>
+<div class="btn-group">
+<button class="btn btn-primary" onclick="printReport()" type="button">
+<i class="fa-solid fa-print"></i>
+                            Print
+                        </button>
+<button class="btn btn-secondary" onclick="exportReportCSV()" type="button">
+<i class="fa-solid fa-file-csv"></i>
+                            Export
+                        </button>
+</div>
+</section>
+<section style="margin-top: 20px;">
+
+<div class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Client</th>
+<th>Cow</th>
+<th>Buffalo</th>
+<th>Total</th>
+<th>Amount</th>
+</tr>
+</thead>
+<tbody id="reportTableBody"></tbody>
+</table>
+</div>
+<div class="empty-state show" id="reportEmpty">
+<p>No records found</p>
+</div>
+</section>
+</section>
+<!-- MORE PAGE -->
+<!-- MORE PAGE -->
+<section class="app-page" id="morePage">
+<section class="settings-section">
+<div class="settings-heading">
+<h2>Settings</h2>
+<p>Manage your data and application.</p>
+</div>
+<div class="settings-group">
+<span class="settings-group-label">
+                            Data Management
+                        </span>
+<button class="settings-item" onclick="openBackupModal()" type="button">
+<span class="settings-icon settings-icon-backup">
+<i aria-hidden="true" class="fa-solid fa-cloud-arrow-up"></i>
+</span>
+<span class="settings-content">
+<strong>Backup &amp; Restore</strong>
+<small>
+                                    Export or restore your dairy records
+                                </small>
+</span>
+<i aria-hidden="true" class="fa-solid fa-chevron-right settings-arrow"></i>
+</button>
+<button class="settings-item" onclick="window.location.reload()" type="button">
+<span class="settings-icon settings-icon-refresh">
+<i aria-hidden="true" class="fa-solid fa-rotate"></i>
+</span>
+<span class="settings-content">
+<strong>Refresh App</strong>
+<small>
+                                    Reload the latest saved information
+                                </small>
+</span>
+<i aria-hidden="true" class="fa-solid fa-chevron-right settings-arrow"></i>
+</button>
+</div>
+<div class="settings-group settings-danger-group">
+<span class="settings-group-label">
+                            Danger Zone
+                        </span>
+<button class="settings-item settings-item-danger" id="clearAllDataBtn" onclick="clearAllData()" type="button">
+<span class="settings-icon settings-icon-danger">
+<i aria-hidden="true" class="fa-solid fa-trash"></i>
+</span>
+<span class="settings-content">
+<strong>Clear All Data</strong>
+<small>
+                                    Permanently delete clients and records
+                                </small>
+</span>
+<i aria-hidden="true" class="fa-solid fa-chevron-right settings-arrow"></i>
+</button>
+</div>
+<div class="app-info-card">
+<div class="app-info-logo">
+<i aria-hidden="true" class="fa-solid fa-cow"></i>
+</div>
+<div>
+<strong>Dairy Record</strong>
+<span>Local dairy management system</span>
+<small>Version 1.0</small>
+</div>
+</div>
+</section>
+</section>
+</main>
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav" id="bottomNavigation">
+<button class="nav-item active" data-page="dashboardPage" type="button">
+<i class="fa-solid fa-house"></i>
+<span>Home</span>
+</button>
+<button class="nav-item" data-page="clientsPage" type="button">
+<i class="fa-solid fa-users"></i>
+<span>Clients</span>
+</button>
+<button class="nav-center" id="quickMilkBtn" type="button">
+<div class="center-btn">
+<i class="fa-solid fa-plus"></i>
+</div>
+</button>
+<button class="nav-item" data-page="reportsPage" type="button">
+<i class="fa-solid fa-chart-line"></i>
+<span>Reports</span>
+</button>
+<button class="nav-item" data-page="morePage" type="button">
+<i class="fa-solid fa-ellipsis"></i>
+<span>More</span>
+</button>
+</nav>
+</div>
+<!-- ========== MODALS ========== -->
+<!-- CLIENT MODAL -->
+<div aria-labelledby="clientModalTitle" aria-modal="true" class="modal" id="clientModal" role="dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h2 id="clientModalTitle">Add New Client</h2>
+<button aria-label="Close client form" class="modal-close" onclick="closeClientModal()" type="button">
+<i aria-hidden="true" class="fa-solid fa-xmark"></i>
+</button>
+</div>
+<form id="clientForm">
+<div class="form-group">
+<label for="clientName">Client Name *</label>
+<input autocomplete="name" id="clientName" placeholder="Enter client name" required="" type="text"/>
+</div>
+<div class="form-group">
+<label for="clientPhone">Phone Number *</label>
+<input autocomplete="tel" id="clientPhone" inputmode="numeric" maxlength="15" placeholder="Enter phone number" required="" type="tel"/>
+</div>
+<div class="form-group">
+<label for="milkType">Milk Type *</label>
+<div class="select-field">
+<select id="milkType" required="">
+<option value="cow">Cow Milk</option>
+<option value="buffalo">Buffalo Milk</option>
+<option value="both">Both</option>
+</select>
+<i aria-hidden="true" class="fa-solid fa-chevron-down"></i>
+</div>
+</div>
+<div class="form-group" id="cowPriceGroup">
+<label for="cowPrice">
+                        Cow Milk Price per litre *
+                    </label>
+<input id="cowPrice" inputmode="decimal" min="0" placeholder="Enter cow milk price" step="0.01" type="number"/>
+</div>
+<div class="form-group" id="buffaloPriceGroup">
+<label for="buffaloPrice">
+                        Buffalo Milk Price per litre *
+                    </label>
+<input id="buffaloPrice" inputmode="decimal" min="0" placeholder="Enter buffalo milk price" step="0.01" type="number"/>
+</div>
+<div class="btn-group">
+<button class="btn btn-secondary" onclick="closeClientModal()" type="button">
+                        Cancel
+                    </button>
+<button class="btn btn-primary" id="saveClientBtn" type="submit">
+<i aria-hidden="true" class="fa-solid fa-floppy-disk"></i>
+<span id="clientSubmitText">
+                            Save Client
+                        </span>
+</button>
+</div>
+</form>
+</div>
+</div>
+<!-- MOBILE MILK ENTRY SHEET -->
+<div aria-labelledby="milkEntryTitle" aria-modal="true" class="milk-sheet-overlay" id="milkEntryModal" role="dialog">
+<div class="milk-sheet">
+<div class="sheet-header">
+<div>
+<h2 id="milkEntryTitle">
+                        Add Milk Entry
+                    </h2>
+<p>Record today's collection</p>
+</div>
+<button aria-label="Close milk entry" class="sheet-close" id="closeMilkModal" type="button">
+<i aria-hidden="true" class="fa-solid fa-xmark"></i>
+</button>
+</div>
+<form id="milkEntryForm">
+<div class="sheet-field">
+<label for="entryClient">
+                        Select Client
+                    </label>
+<select id="entryClient" required="">
+<option value="">
+                            Choose Client
+                        </option>
+</select>
+</div>
+<div class="sheet-field">
+<label for="entryDate">
+                        Date
+                    </label>
+<input id="entryDate" required="" type="date"/>
+</div>
+<div class="milk-input-grid">
+<div class="milk-input-card cow" id="cowQtyGroup">
+<span>Cow Milk</span>
+<input aria-label="Cow milk quantity" id="cowQty" inputmode="decimal" min="0" step="0.1" type="number" value="0"/>
+<small>Litres</small>
+</div>
+<div class="milk-input-card buffalo" id="buffaloQtyGroup">
+<span>Buffalo Milk</span>
+<input aria-label="Buffalo milk quantity" id="buffaloQty" inputmode="decimal" min="0" step="0.1" type="number" value="0"/>
+<small>Litres</small>
+</div>
+</div>
+<!-- Keep your existing total card here -->
+<div aria-live="polite" class="milk-total-card"><div><span>Total Milk</span><strong id="summaryMilk">0 L</strong></div><div><span>Estimated Amount</span><strong id="summaryAmount">₹0</strong></div></div><button class="milk-save-btn" id="saveMilkRecordBtn" type="submit">
+<i aria-hidden="true" class="fa-solid fa-floppy-disk"></i>
+
+                    Save Milk Entry
+                </button>
+</form>
+</div>
+</div>
+<!-- HISTORY MODAL -->
+<div aria-labelledby="historyClientName" aria-modal="true" class="modal" id="historyModal" role="dialog">
+<div class="modal-content history-modal-content">
+<div class="modal-header">
+<h2 id="historyClientName">Client - Milk History</h2>
+<button aria-label="Close milk history" class="modal-close" onclick="closeHistoryModal()" type="button">
+<i aria-hidden="true" class="fa-solid fa-xmark"></i>
+</button>
+</div>
+<div class="history-controls">
+<label for="historyMonth">
+                    Month
+                </label>
+<div class="history-month-row">
+<button aria-label="Previous month" class="history-month-btn" onclick="changeHistoryMonth(-1)" type="button">
+<i aria-hidden="true" class="fa-solid fa-chevron-left"></i>
+</button>
+<input aria-label="Select history month" id="historyMonth" type="month"/>
+<button aria-label="Next month" class="history-month-btn" onclick="changeHistoryMonth(1)" type="button">
+<i aria-hidden="true" class="fa-solid fa-chevron-right"></i>
+</button>
+</div>
+</div>
+
+
+
+
+
+
+
+
+<div class="history-scroll-area"><div class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Cow</th>
+<th>Buffalo</th>
+<th>Total</th>
+<th>Amount</th>
+</tr>
+</thead>
+<tbody id="historyTableBody"></tbody>
+</table>
+</div><div class="empty-state show" id="historyEmpty">
+<p>No records for this month</p>
+</div><div style="background: #f8fafc; padding: 16px; border-radius: 12px; margin: 16px 0;">
+<div class="history-totals-card">
+<div class="history-totals-grid">
+<small>Cow Total</small>
+<strong id="historyCowTotal">0
+                            L</strong>
+</div>
+<div>
+<small>Buffalo Total</small>
+<strong id="historyBuffaloTotal">0
+                            L</strong>
+</div>
+<div>
+<small>Milk Total</small>
+<strong id="historyMilkTotal">0
+                            L</strong>
+</div>
+<div>
+<small>Amount Total</small>
+<strong id="historyAmountTotal">₹0</strong>
+</div>
+</div>
+</div><button class="btn btn-primary" onclick="shareHistoryOnWhatsApp()" type="button">
+<i class="fa-brands fa-whatsapp"></i>
+                Share on WhatsApp
+            </button></div></div>
+</div>
+
+
+<!-- BACKUP MODAL -->
+<!-- BACKUP & RESTORE MODAL -->
+<div aria-labelledby="backupModalTitle" aria-modal="true" class="modal" id="backupModal" role="dialog">
+<div class="modal-content backup-modal-content">
+<div class="modal-header">
+<h2 id="backupModalTitle">
+                    Backup &amp; Restore
+                </h2>
+<button aria-label="Close backup and restore" class="modal-close" onclick="closeBackupModal()" type="button">
+<i aria-hidden="true" class="fa-solid fa-xmark"></i>
+</button>
+</div>
+<div class="backup-modal-body">
+<section class="backup-option-card">
+<div class="backup-option-header">
+<span class="backup-option-icon export-icon">
+<i aria-hidden="true" class="fa-solid fa-cloud-arrow-down"></i>
+</span>
+<div>
+<h3>Export Backup</h3>
+<p>
+                                Download all clients and milk records
+                                as a JSON backup file.
+                            </p>
+</div>
+</div>
+<button class="btn btn-primary backup-action-btn" onclick="exportBackup()" type="button">
+<i aria-hidden="true" class="fa-solid fa-download"></i>
+
+                        Download Backup
+                    </button>
+</section>
+<section class="backup-option-card restore-option-card">
+<div class="backup-option-header">
+<span class="backup-option-icon restore-icon">
+<i aria-hidden="true" class="fa-solid fa-cloud-arrow-up"></i>
+</span>
+<div>
+<h3>Restore Backup</h3>
+<p>
+                                Replace current app data using a
+                                previously exported backup file.
+                            </p>
+</div>
+</div>
+<input accept=".json,application/json" class="visually-hidden-file" id="backupFile" type="file"/>
+<label class="backup-file-picker" for="backupFile" id="backupFilePicker">
+<i aria-hidden="true" class="fa-solid fa-folder-open"></i>
+<span>
+<strong>Choose backup file</strong>
+<small>JSON files only</small>
+</span>
+</label>
+<div class="selected-backup-file" hidden="" id="selectedBackupFileBox">
+<i aria-hidden="true" class="fa-solid fa-file-code"></i>
+<span>
+<strong id="selectedBackupFile">
+                                No file selected
+                            </strong>
+<small id="selectedBackupFileSize"></small>
+</span>
+<button aria-label="Remove selected backup file" class="remove-backup-file" onclick="clearSelectedBackupFile()" type="button">
+<i aria-hidden="true" class="fa-solid fa-xmark"></i>
+</button>
+</div>
+<div class="restore-warning">
+<i aria-hidden="true" class="fa-solid fa-triangle-exclamation"></i>
+<p>
+                            Restoring a backup will replace your
+                            current clients and milk records.
+                        </p>
+</div>
+<button class="btn btn-primary backup-action-btn" disabled="" id="restoreBackupBtn" onclick="restoreBackup()" type="button">
+<i aria-hidden="true" class="fa-solid fa-upload"></i>
+
+                        Restore Selected Backup
+                    </button>
+</section>
+</div>
+</div>
+</div>
+<!-- TOAST NOTIFICATION -->
+<div class="toast" id="toast">
+<span id="toastText"></span>
+</div>
+<script>
+        /* =========================================================
+           DAIRY RECORD SYSTEM
+           A local-first (localStorage-backed) mobile web app for
+           dairy vendors to track clients, daily milk collection,
+           history and reports.
+        ========================================================= */
+
+        // ========== STORAGE & DATA STRUCTURE ==========
+
+        const STORAGE_KEY = "dairy_record_system_v2";
+
+        // In-memory app state. Always kept in sync with localStorage via saveData().
+        let appData = loadData();
+
+        // Tracks which client is being edited in the client modal (null = adding a new client)
+        let editingClientId = null;
+        // Tracks which client's history modal is currently open
+        let activeHistoryClientId = null;
+        // Tracks the file picked in the restore-backup flow
+        let selectedBackupFile = null;
+
+        /**
+         * Load data from localStorage, falling back to an empty structure
+         * if nothing is saved yet or the saved data is corrupted.
+         */
+        function loadData() {
+            const empty = { clients: [], records: [] };
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (!saved) return empty;
+
+                const parsed = JSON.parse(saved);
+                const clients = Array.isArray(parsed.clients)
+                    ? parsed.clients.map(normalizeClient).filter(client => client.id && client.name)
+                    : [];
+                const clientIds = new Set(clients.map(client => client.id));
+                const records = Array.isArray(parsed.records)
+                    ? parsed.records.map(normalizeRecord).filter(record => record.id && clientIds.has(record.clientId))
+                    : [];
+
+                return { clients, records };
+            } catch (error) {
+                console.error("Could not load saved data.", error);
+                return empty;
+            }
+        }
+
+        /** Persist the current app state safely. */
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                return true;
+            } catch (error) {
+                console.error("Could not save app data.", error);
+                showToast(error && error.name === "QuotaExceededError"
+                    ? "Storage is full. Export a backup."
+                    : "Changes could not be saved.");
+                return false;
+            }
+        }
+
+        /**
+         * Ensure a client object has all required fields with safe defaults.
+         */
+        function normalizeClient(client) {
+            return {
+                id: String(client.id || generateID()),
+                name: String(client.name || "").trim(),
+                phone: String(client.phone || "").trim(),
+                milkType: ["cow", "buffalo", "both"].includes(client.milkType) ? client.milkType : "cow",
+                cowPrice: parseFloat(client.cowPrice) || 0,
+                buffaloPrice: parseFloat(client.buffaloPrice) || 0,
+                createdAt: client.createdAt || new Date().toISOString()
+            };
+        }
+
+        /**
+         * Ensure a milk record object has all required fields, recomputing
+         * derived values (totalQty, amount) from the raw quantities/prices.
+         */
+        function normalizeRecord(record) {
+            const cowQty = parseFloat(record.cowQty) || 0;
+            const buffaloQty = parseFloat(record.buffaloQty) || 0;
+            const cowPrice = parseFloat(record.cowPrice) || 0;
+            const buffaloPrice = parseFloat(record.buffaloPrice) || 0;
+            return {
+                id: String(record.id || generateID()),
+                clientId: String(record.clientId || ""),
+                date: normalizeDate(record.date),
+                cowQty,
+                buffaloQty,
+                totalQty: Math.round((cowQty + buffaloQty) * 100) / 100,
+                cowPrice,
+                buffaloPrice,
+                amount: Math.round((cowQty * cowPrice + buffaloQty * buffaloPrice) * 100) / 100,
+                createdAt: record.createdAt || new Date().toISOString()
+            };
+        }
+
+        /**
+         * Generate a reasonably unique ID for clients and records.
+         */
+        function generateID() {
+            if (window.crypto && typeof window.crypto.randomUUID === "function") {
+                return window.crypto.randomUUID();
+            }
+            return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+        }
+
+        /**
+         * Normalize any date-like value to YYYY-MM-DD format.
+         */
+        function normalizeDate(value) {
+            if (!value) return todayISO();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+            const parsed = new Date(value);
+            if (Number.isNaN(parsed.getTime())) return todayISO();
+            const month = String(parsed.getMonth() + 1).padStart(2, "0");
+            const day = String(parsed.getDate()).padStart(2, "0");
+            return `${parsed.getFullYear()}-${month}-${day}`;
+        }
+
+        /** Today's date in YYYY-MM-DD format. */
+        function todayISO() {
+            const now = new Date();
+            const month = String(now.getMonth() + 1).padStart(2, "0");
+            const day = String(now.getDate()).padStart(2, "0");
+            return `${now.getFullYear()}-${month}-${day}`;
+        }
+
+        /** Current month in YYYY-MM format. */
+        function currentMonthISO() {
+            return todayISO().slice(0, 7);
+        }
+
+        // ========== FORMATTING HELPERS ==========
+
+        /** Format a number as Indian currency, e.g. ₹1,250. */
+        function money(amount) {
+            return `₹${Number(amount || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+        }
+
+        /** Format a number of litres, e.g. 12.5 L. */
+        function liters(value) {
+            const rounded = Number(value || 0);
+            return `${rounded.toLocaleString("en-IN", { maximumFractionDigits: 1, minimumFractionDigits: rounded % 1 ? 1 : 0 })} L`;
+        }
+
+        /** Format a YYYY-MM-DD date string into a readable Indian date. */
+        function formatDate(value) {
+            return new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+        }
+
+        /** Escape HTML special characters to safely inject user text into markup. */
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, (char) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                "\"": "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
+
+        // ========== UI HELPERS ==========
+
+        /** Show a short-lived toast notification. */
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            const toastText = document.getElementById("toastText");
+            toastText.textContent = message;
+            toast.classList.add("show");
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => toast.classList.remove("show"), 2400);
+        }
+
+        /** Update the header greeting based on the time of day. */
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            let text = "Good Evening";
+            if (hour < 12) text = "Good Morning";
+            else if (hour < 17) text = "Good Afternoon";
+            document.getElementById("greeting").textContent = text;
+        }
+
+        /** Update today's date shown in the header. */
+        function updateTodayDate() {
+            const today = new Date();
+            const options = { weekday: "long", day: "numeric", month: "long" };
+            document.getElementById("todayDate").textContent =
+                today.toLocaleDateString("en-IN", options);
+        }
+
+        // ========== HEADER SEARCH ==========
+
+        /** Show or hide the header search overlay. */
+        function toggleHeaderSearch(show) {
+            const container = document.getElementById("searchContainer");
+            container.classList.toggle("show", show);
+            const input = document.getElementById("headerSearchClient");
+            if (show) {
+                input.value = "";
+                setTimeout(() => input.focus(), 150);
+            } else {
+                input.value = "";
+            }
+        }
+
+        /**
+         * Typing in the header search filters the client list. If the user
+         * isn't already on a page with a client list, we jump to Dashboard.
+         */
+        function handleHeaderSearchInput() {
+            const query = document.getElementById("headerSearchClient").value;
+            const activePage = document.querySelector(".app-page.active");
+            const activePageId = activePage ? activePage.id : "dashboardPage";
+
+            if (activePageId === "clientsPage") {
+                document.getElementById("clientsSearchClient").value = query;
+                renderClientsPage();
+            } else {
+                document.getElementById("dashboardSearchClient").value = query;
+                renderDashboard();
+                if (activePageId !== "dashboardPage") navigateTo("dashboardPage");
+            }
+        }
+
+        // ========== NAVIGATION & PAGES ==========
+
+        /** Switch to a specific page, updating nav state and header title. */
+        function navigateTo(pageId) {
+            document.querySelectorAll(".app-page").forEach(page => {
+                page.classList.remove("active");
+            });
+            const nextPage = document.getElementById(pageId);
+            if (!nextPage) return;
+            nextPage.classList.add("active");
+
+            document.querySelectorAll(".nav-item").forEach(item => {
+                item.classList.remove("active");
+            });
+            const navItem = document.querySelector(`[data-page="${pageId}"]`);
+            if (navItem) navItem.classList.add("active");
+
+            const appTitle = document.querySelector(".app-title");
+            const greeting = document.getElementById("greeting");
+            switch (pageId) {
+                case "dashboardPage":
+                    appTitle.textContent = "Dairy Record";
+                    greeting.style.display = "block";
+                    renderDashboard();
+                    break;
+                case "clientsPage":
+                    appTitle.textContent = "Clients";
+                    greeting.style.display = "none";
+                    renderClientsPage();
+                    break;
+                case "reportsPage":
+                    appTitle.textContent = "Reports";
+                    greeting.style.display = "none";
+                    initializeReports();
+                    break;
+                case "morePage":
+                    appTitle.textContent = "More";
+                    greeting.style.display = "none";
+                    updateSettingsState();
+                    break;
+            }
+        }
+
+        // ========== DATA QUERIES ==========
+
+        /** Find a client by ID. */
+        function getClient(id) {
+            return appData.clients.find((client) => client.id === id);
+        }
+
+        /** Get today's collection summary (litres + amount) for a client. */
+        function getClientTodaySummary(clientId) {
+            const today = todayISO();
+            let cow = 0;
+            let buffalo = 0;
+            let amount = 0;
+
+            appData.records.forEach(record => {
+                if (record.clientId === clientId && record.date === today) {
+                    cow += record.cowQty || 0;
+                    buffalo += record.buffaloQty || 0;
+                    amount += record.amount || 0;
+                }
+            });
+
+            return {
+                cow: Math.round(cow * 10) / 10,
+                buffalo: Math.round(buffalo * 10) / 10,
+                totalMilk: Math.round((cow + buffalo) * 10) / 10,
+                amount: Math.round(amount * 100) / 100
+            };
+        }
+
+        /** Sum milk/amount totals, optionally filtered by client and/or date. */
+        function getTotals(clientId = null, date = null) {
+            return appData.records.reduce((totals, record) => {
+                if (clientId && record.clientId !== clientId) return totals;
+                if (date && record.date !== date) return totals;
+                totals.cow += record.cowQty;
+                totals.buffalo += record.buffaloQty;
+                totals.milk += record.totalQty;
+                totals.amount += record.amount;
+                return totals;
+            }, { cow: 0, buffalo: 0, milk: 0, amount: 0 });
+        }
+
+        /** Filter the client list against a search input's current value. */
+        function getFilteredClients(searchInput = null) {
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+            if (!query) return appData.clients;
+            return appData.clients.filter((client) =>
+                client.name.toLowerCase().includes(query) ||
+                client.phone.toLowerCase().includes(query)
+            );
+        }
+
+        // ========== DASHBOARD & RENDERING ==========
+
+        /** Refresh the hero stats (today's collection, income, client count). */
+        function updateDashboard() {
+            const todayTotals = getTotals(null, todayISO());
+            document.getElementById("todayCollection").textContent = liters(todayTotals.milk);
+            document.getElementById("todayIncome").textContent = money(todayTotals.amount);
+            document.getElementById("totalClients").textContent = appData.clients.length;
+        }
+
+        /** Build the HTML for a single client card (used on Dashboard & Clients pages). */
+        function createClientCard(client) {
+            const todayData = getClientTodaySummary(client.id);
+            return `
+            <div class="client-card">
+                <div class="client-header">
+                    <div class="client-profile">
+                        <div class="client-avatar">${escapeHTML(client.name.charAt(0).toUpperCase())}</div>
+                        <div>
+                            <h3>${escapeHTML(client.name)}</h3>
+                            <p><i class="fa-solid fa-phone"></i> ${escapeHTML(client.phone || "No number")}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="milk-price-box">
+                    <div>
+                        <span>🐄 Cow</span>
+                        <strong>₹${client.cowPrice || 0}/L</strong>
+                    </div>
+                    <div>
+                        <span>🐃 Buffalo</span>
+                        <strong>₹${client.buffaloPrice || 0}/L</strong>
+                    </div>
+                </div>
+                <div class="client-summary">
+                    <span>Today's Collection</span>
+                    <div class="milk-today-row">
+                        <div>
+                            <small>🐄 Cow</small>
+                            <strong>${todayData.cow} L</strong>
+                        </div>
+                        <div>
+                            <small>🐃 Buffalo</small>
+                            <strong>${todayData.buffalo} L</strong>
+                        </div>
+                    </div>
+                    <div class="total-today">
+                        <span>Total</span>
+                        <strong>${todayData.totalMilk} L | ₹${todayData.amount}</strong>
+                    </div>
+                </div>
+                <div class="client-actions">
+                   <button type="button" class="milk-btn" onclick="openMilkEntryModal('${client.id}')">
+                        <i class="fa-solid fa-glass-water"></i>
+                        Add Milk
+                    </button>
+                <button
+    type="button"
+    class="history-btn"
+    onclick="openHistory('${client.id}')"
+>
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        History
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+
+        /** Render the client list + stats on the Dashboard page. */
+        function renderDashboard() {
+            const clients = getFilteredClients(document.getElementById("dashboardSearchClient"));
+            const clientGrid = document.getElementById("clientGrid");
+            const emptyState = document.getElementById("emptyState");
+
+            clientGrid.innerHTML = clients.map(createClientCard).join("");
+            emptyState.classList.toggle("show", clients.length === 0);
+            clientGrid.style.display = clients.length ? "flex" : "none";
+
+            updateDashboard();
+        }
+
+        /** Render the client list + stats on the dedicated Clients page. */
+        function renderClientsPage() {
+            const clients = getFilteredClients(document.getElementById("clientsSearchClient"));
+            const todayTotals = getTotals(null, todayISO());
+
+            document.getElementById("clientsCount").textContent = appData.clients.length;
+            document.getElementById("clientsDailyCollection").textContent = liters(todayTotals.milk);
+
+            const clientsGrid = document.getElementById("clientsGrid");
+            clientsGrid.innerHTML = clients.map(createClientCard).join("");
+
+            const emptyState = document.getElementById("clientsEmptyState");
+            emptyState.classList.toggle("show", clients.length === 0);
+            clientsGrid.style.display = clients.length ? "flex" : "none";
+        }
+
+        // ========== CLIENT MANAGEMENT ==========
+
+        /** Open the client modal, either blank (add) or pre-filled (edit). */
+        function openClientModal(clientId = null) {
+            editingClientId = clientId;
+            const form = document.getElementById("clientForm");
+            const title = document.getElementById("clientModalTitle");
+            const submitBtn = document.getElementById("clientSubmitText");
+
+            form.reset();
+
+            if (clientId) {
+                const client = getClient(clientId);
+                if (!client) {
+                    showToast("Client not found.");
+                    return;
+                }
+                title.textContent = "Edit Client";
+                submitBtn.textContent = "Update Client";
+                document.getElementById("clientName").value = client.name;
+                document.getElementById("clientPhone").value = client.phone;
+                document.getElementById("milkType").value = client.milkType;
+                document.getElementById("cowPrice").value = client.cowPrice || "";
+                document.getElementById("buffaloPrice").value = client.buffaloPrice || "";
+            } else {
+                title.textContent = "Add New Client";
+                submitBtn.textContent = "Save Client";
+                document.getElementById("milkType").value = "cow";
+            }
+
+            updatePriceFields();
+            document.getElementById("clientModal").classList.add("show");
+            setTimeout(() => document.getElementById("clientName").focus(), 60);
+        }
+
+        /** Close the client modal and reset its editing state. */
+        function closeClientModal() {
+            document
+                .getElementById("clientModal")
+                .classList
+                .remove("show");
+
+            setPageScrollLocked(false);
+            editingClientId = null;
+        }
+        /** Show/hide price fields in the client form based on selected milk type. */
+        function updatePriceFields() {
+            const type = document.getElementById("milkType").value;
+            document.getElementById("cowPriceGroup").style.display = type === "buffalo" ? "none" : "block";
+            document.getElementById("buffaloPriceGroup").style.display = type === "cow" ? "none" : "block";
+
+            if (type === "cow") document.getElementById("buffaloPrice").value = "";
+            if (type === "buffalo") document.getElementById("cowPrice").value = "";
+        }
+
+        /** Validate the client form before saving. Shows a toast on failure. */
+        function validateClientForm() {
+            const name = document.getElementById("clientName").value.trim();
+            const phone = document.getElementById("clientPhone").value.trim();
+            const type = document.getElementById("milkType").value;
+            const cowPrice = parseFloat(document.getElementById("cowPrice").value) || 0;
+            const buffaloPrice = parseFloat(document.getElementById("buffaloPrice").value) || 0;
+
+            if (!name) {
+                showToast("Enter client name.");
+                return false;
+            }
+            if (!phone) {
+                showToast("Enter phone number.");
+                return false;
+            }
+            if ((type === "cow" || type === "both") && cowPrice <= 0) {
+                showToast("Enter cow milk price.");
+                return false;
+            }
+            if ((type === "buffalo" || type === "both") && buffaloPrice <= 0) {
+                showToast("Enter buffalo milk price.");
+                return false;
+            }
+
+            const duplicate = appData.clients.some((client) =>
+                client.id !== editingClientId && client.name.toLowerCase() === name.toLowerCase()
+            );
+            if (duplicate) {
+                showToast("Client with this name already exists.");
+                return false;
+            }
+
+            return true;
+        }
+
+        /** Save (add or update) a client from the client form. */
+        function saveClient(event) {
+            event.preventDefault();
+            if (!validateClientForm()) return;
+
+            const clientData = normalizeClient({
+                id: editingClientId || generateID(),
+                name: document.getElementById("clientName").value,
+                phone: document.getElementById("clientPhone").value,
+                milkType: document.getElementById("milkType").value,
+                cowPrice: document.getElementById("cowPrice").value,
+                buffaloPrice: document.getElementById("buffaloPrice").value
+            });
+
+            if (editingClientId) {
+                const index = appData.clients.findIndex((c) => c.id === editingClientId);
+                appData.clients[index] = { ...appData.clients[index], ...clientData };
+                showToast("Client updated successfully.");
+            } else {
+                appData.clients.push(clientData);
+                showToast("Client added successfully.");
+            }
+
+            if (!saveData()) return;
+            closeClientModal();
+            populateClientDropdowns();
+            renderDashboard();
+            renderClientsPage();
+        }
+
+        /** Refresh the client dropdowns used in the milk entry sheet and report filters. */
+        function populateClientDropdowns() {
+            const entryClient = document.getElementById("entryClient");
+            const reportClient = document.getElementById("reportClient");
+            const previousEntryValue = entryClient.value;
+            const previousReportValue = reportClient.value;
+
+            entryClient.innerHTML = `<option value="">Choose Client</option>` +
+                appData.clients.map((client) =>
+                    `<option value="${client.id}">${escapeHTML(client.name)}</option>`
+                ).join("");
+
+            reportClient.innerHTML = `<option value="all">All Clients</option>` +
+                appData.clients.map((client) =>
+                    `<option value="${client.id}">${escapeHTML(client.name)}</option>`
+                ).join("");
+
+            // Preserve any previously selected value if it still exists
+            if ([...entryClient.options].some(o => o.value === previousEntryValue)) {
+                entryClient.value = previousEntryValue;
+            }
+            if ([...reportClient.options].some(o => o.value === previousReportValue)) {
+                reportClient.value = previousReportValue;
+            }
+        }
+
+        // ========== MILK ENTRY ==========
+
+        /** Open the milk entry bottom sheet, optionally pre-selecting a client. */
+        function openMilkEntryModal(clientId = "") {
+            if (!appData.clients.length) {
+                showToast("Add a client first.");
+                return;
+            }
+
+            populateClientDropdowns();
+
+            const form =
+                document.getElementById("milkEntryForm");
+
+            form.reset();
+
+            const entryDate = document.getElementById("entryDate");
+            entryDate.value = todayISO();
+            entryDate.max = todayISO();
+
+            document.getElementById("cowQty").value = "0";
+            document.getElementById("buffaloQty").value = "0";
+            document.getElementById("entryClient").value =
+                clientId;
+
+            updateMilkFieldsForClient();
+            updateMilkSummary();
+
+            const modal =
+                document.getElementById("milkEntryModal");
+
+            modal.classList.add("show");
+            document.body.classList.add("sheet-open");
+            updateBodyScrollLock();
+
+            form.scrollTop = 0;
+        }
+
+        /** Close the milk entry bottom sheet. */
+        function closeMilkEntryModal() {
+            const modal =
+                document.getElementById("milkEntryModal");
+
+            modal.classList.remove("show");
+            document.body.classList.remove("sheet-open");
+            updateBodyScrollLock();
+
+            const activeElement = document.activeElement;
+
+            if (
+                activeElement &&
+                modal.contains(activeElement)
+            ) {
+                activeElement.blur();
+            }
+        }
+
+        /** Get the currently selected client object in the milk entry form. */
+        function getSelectedEntryClient() {
+            return getClient(document.getElementById("entryClient").value);
+        }
+
+        /** Show/hide cow & buffalo quantity fields based on the selected client's milk type. */
+        function updateMilkFieldsForClient() {
+            const client = getSelectedEntryClient();
+            const type = client ? client.milkType : "both";
+
+            const cowGroup =
+                document.getElementById("cowQtyGroup");
+
+            const buffaloGroup =
+                document.getElementById("buffaloQtyGroup");
+
+            const milkGrid =
+                document.querySelector(".milk-input-grid");
+
+            const showCow = type !== "buffalo";
+            const showBuffalo = type !== "cow";
+
+            cowGroup.classList.toggle(
+                "is-hidden",
+                !showCow
+            );
+
+            buffaloGroup.classList.toggle(
+                "is-hidden",
+                !showBuffalo
+            );
+
+            milkGrid.classList.toggle(
+                "single-column",
+                showCow !== showBuffalo
+            );
+
+            if (!showCow) {
+                document.getElementById("cowQty").value = "0";
+            }
+
+            if (!showBuffalo) {
+                document.getElementById("buffaloQty").value = "0";
+            }
+
+            updateMilkSummary();
+        }
+
+        /** Calculate the amount owed for the current milk entry form values. */
+        function calculateEntryAmount(client) {
+            if (!client) return 0;
+            const cowQty = parseFloat(document.getElementById("cowQty").value) || 0;
+            const buffaloQty = parseFloat(document.getElementById("buffaloQty").value) || 0;
+            return cowQty * client.cowPrice + buffaloQty * client.buffaloPrice;
+        }
+
+        /** Refresh the live total/amount summary shown in the milk entry sheet. */
+        function updateMilkSummary() {
+            const cow = parseFloat(document.getElementById("cowQty").value) || 0;
+            const buffalo = parseFloat(document.getElementById("buffaloQty").value) || 0;
+            const client = getSelectedEntryClient();
+
+            document.getElementById("summaryMilk").textContent = liters(cow + buffalo);
+            document.getElementById("summaryAmount").textContent = money(calculateEntryAmount(client));
+        }
+
+        /** Validate and save a new milk record from the entry sheet. */
+        function saveMilkRecord(event) {
+            event.preventDefault();
+            const client = getSelectedEntryClient();
+            const cowQty = parseFloat(document.getElementById("cowQty").value) || 0;
+            const buffaloQty = parseFloat(document.getElementById("buffaloQty").value) || 0;
+
+            if (!client) {
+                showToast("Please select a client.");
+                return;
+            }
+            if (!document.getElementById("entryDate").value) {
+                showToast("Please select a date.");
+                return;
+            }
+            if (cowQty < 0 || buffaloQty < 0) {
+                showToast("Milk quantity cannot be negative.");
+                return;
+            }
+            if (cowQty <= 0 && buffaloQty <= 0) {
+                showToast("Enter milk quantity.");
+                return;
+            }
+            if (cowQty > 10000 || buffaloQty > 10000) {
+                showToast("Milk quantity is unusually high.");
+                return;
+            }
+
+            const record = normalizeRecord({
+                id: generateID(),
+                clientId: client.id,
+                date: document.getElementById("entryDate").value,
+                cowQty,
+                buffaloQty,
+                cowPrice: client.cowPrice,
+                buffaloPrice: client.buffaloPrice,
+                createdAt: new Date().toISOString()
+            });
+
+            appData.records.push(record);
+            if (!saveData()) {
+                appData.records = appData.records.filter(item => item.id !== record.id);
+                return;
+            }
+            closeMilkEntryModal();
+            renderDashboard();
+            renderClientsPage();
+            showToast("Milk entry saved successfully.");
+        }
+
+        // ========== HISTORY ==========
+
+        /** Open the monthly history modal for a given client. */
+        function openHistory(clientId) {
+            const client = getClient(clientId);
+            if (!client) {
+                showToast("Client not found.");
+                return;
+            }
+
+            activeHistoryClientId = clientId;
+            document.getElementById("historyClientName").textContent = `${client.name} - Milk History`;
+            document.getElementById("historyMonth").value = currentMonthISO();
+            document.getElementById("historyMonth").max = currentMonthISO();
+            renderHistory();
+            const historyModal = document.getElementById("historyModal");
+            historyModal.classList.add("show");
+            document.body.classList.add("modal-open");
+            updateBodyScrollLock();
+
+            const historyScrollArea = historyModal.querySelector(".history-scroll-area");
+            if (historyScrollArea) historyScrollArea.scrollTop = 0;
+        }
+
+        /** Close the history modal. */
+        function closeHistoryModal() {
+            const modal =
+                document.getElementById("historyModal");
+
+            modal.classList.remove("show");
+            document.body.classList.remove("modal-open");
+            updateBodyScrollLock();
+
+            const activeElement = document.activeElement;
+
+            if (
+                activeElement &&
+                modal.contains(activeElement)
+            ) {
+                activeElement.blur();
+            }
+
+            activeHistoryClientId = null;
+        }
+
+        function updateBodyScrollLock() {
+            const hasOpenLayer =
+                document.querySelector(".modal.show") ||
+                document.querySelector(
+                    ".milk-sheet-overlay.show"
+                );
+
+            document.body.classList.toggle(
+                "overlay-open",
+                Boolean(hasOpenLayer)
+            );
+        }
+
+
+        /** Get the records for the currently viewed client + month, sorted by date. */
+        function getHistoryRecords() {
+            if (!activeHistoryClientId || !document.getElementById("historyMonth").value) return [];
+            const month = document.getElementById("historyMonth").value;
+            return appData.records
+                .filter((record) => record.clientId === activeHistoryClientId && record.date.startsWith(month))
+                .sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        /** Render the history table and monthly totals. */
+        function renderHistory() {
+            const records = getHistoryRecords();
+            const tableBody = document.getElementById("historyTableBody");
+            const emptyState = document.getElementById("historyEmpty");
+
+            tableBody.innerHTML = "";
+            emptyState.style.display = records.length ? "none" : "block";
+
+            if (!records.length) {
+                resetHistorySummary();
+                return;
+            }
+
+            const totals = records.reduce((summary, record) => {
+                summary.cow += record.cowQty;
+                summary.buffalo += record.buffaloQty;
+                summary.milk += record.totalQty;
+                summary.amount += record.amount;
+                return summary;
+            }, { cow: 0, buffalo: 0, milk: 0, amount: 0 });
+
+            tableBody.innerHTML = records.map((record) => `
+                <tr>
+                    <td>${formatDate(record.date)}</td>
+                    <td>${liters(record.cowQty)}</td>
+                    <td>${liters(record.buffaloQty)}</td>
+                    <td>${liters(record.totalQty)}</td>
+                    <td>${money(record.amount)}</td>
+                </tr>
+            `).join("");
+
+            document.getElementById("historyCowTotal").textContent = liters(totals.cow);
+            document.getElementById("historyBuffaloTotal").textContent = liters(totals.buffalo);
+            document.getElementById("historyMilkTotal").textContent = liters(totals.milk);
+            document.getElementById("historyAmountTotal").textContent = money(totals.amount);
+        }
+
+        /** Reset the history summary cards to zero (used when a month has no records). */
+        function resetHistorySummary() {
+            document.getElementById("historyCowTotal").textContent = "0 L";
+            document.getElementById("historyBuffaloTotal").textContent = "0 L";
+            document.getElementById("historyMilkTotal").textContent = "0 L";
+            document.getElementById("historyAmountTotal").textContent = "₹0";
+        }
+
+        /** Step the history modal's selected month forward/backward. */
+        function changeHistoryMonth(direction) {
+            const input = document.getElementById("historyMonth");
+            if (!input.value) return;
+
+            const date = new Date(`${input.value}-01T00:00:00`);
+            date.setMonth(date.getMonth() + direction);
+            const nextValue = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+
+            if (nextValue > currentMonthISO()) {
+                showToast("Future month records not available.");
+                return;
+            }
+
+            input.value = nextValue;
+            renderHistory();
+        }
+
+        /** Share the current month's history as a formatted WhatsApp message. */
+        function shareHistoryOnWhatsApp() {
+            const client = getClient(activeHistoryClientId);
+            const records = getHistoryRecords();
+
+            if (!client) {
+                showToast("Client not found.");
+                return;
+            }
+            if (!records.length) {
+                showToast("No records to share.");
+                return;
+            }
+
+            const totals = records.reduce((summary, record) => {
+                summary.milk += record.totalQty;
+                summary.amount += record.amount;
+                return summary;
+            }, { milk: 0, amount: 0 });
+
+            const lines = [
+                "*🥛 Dairy Statement*",
+                `*Client:* ${client.name}`,
+                `*Month:* ${document.getElementById("historyMonth").value}`,
+                "",
+                ...records.map((record) =>
+                    `${formatDate(record.date)} | Cow: ${liters(record.cowQty)} | Buffalo: ${liters(record.buffaloQty)} | Total: ${liters(record.totalQty)} | ${money(record.amount)}`
+                ),
+                "",
+                `*Total Milk:* ${liters(totals.milk)}`,
+                `*Total Amount:* ${money(totals.amount)}`
+            ];
+
+            const phone = client.phone.replace(/\D/g, "");
+            const url = `https://wa.me/${phone ? `91${phone.slice(-10)}` : ""}?text=${encodeURIComponent(lines.join("\n"))}`;
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        // ========== REPORTS ==========
+
+        /** Set up the Reports page with default filters and render the initial table. */
+        function initializeReports() {
+            resetReportFilters();
+            setDefaultReportDates();
+            populateClientDropdowns();
+            updateReportFilterUI();
+            renderReport();
+        }
+
+        /** Reset report filters (type + client) to their defaults. */
+        function resetReportFilters() {
+            document.getElementById("reportType").value = "daily";
+            document.getElementById("reportClient").value = "all";
+            updateReportFilterUI();
+        }
+
+        /** Populate the date/month/range inputs with sensible defaults (today). */
+        function setDefaultReportDates() {
+            const fullDate = todayISO();
+            document.getElementById("reportDate").value = fullDate;
+            document.getElementById("reportFrom").value = fullDate;
+            document.getElementById("reportTo").value = fullDate;
+            document.getElementById("reportMonth").value = currentMonthISO();
+        }
+
+        /** Show only the date input(s) relevant to the selected report type. */
+        function updateReportFilterUI() {
+            const type = document.getElementById("reportType").value;
+            document.getElementById("dailyDateWrapper").style.display = type === "daily" ? "block" : "none";
+            document.getElementById("monthlyWrapper").style.display = type === "monthly" ? "block" : "none";
+            document.getElementById("fromDateWrapper").style.display = type === "range" ? "block" : "none";
+            document.getElementById("toDateWrapper").style.display = type === "range" ? "block" : "none";
+        }
+
+        /** Apply the current report filters and return the matching, sorted records. */
+        function getFilteredReportRecords() {
+            let records = [...appData.records];
+
+            const clientId = document.getElementById("reportClient").value;
+            if (clientId !== "all") {
+                records = records.filter(r => r.clientId === clientId);
+            }
+
+            const type = document.getElementById("reportType").value;
+            if (type === "daily") {
+                const date = document.getElementById("reportDate").value;
+                records = records.filter(r => r.date === date);
+            } else if (type === "monthly") {
+                const month = document.getElementById("reportMonth").value;
+                records = records.filter(r => r.date.startsWith(month));
+            } else if (type === "range") {
+                const from = document.getElementById("reportFrom").value;
+                const to = document.getElementById("reportTo").value;
+                if (!from || !to || from > to) return [];
+                records = records.filter(r => r.date >= from && r.date <= to);
+            }
+
+            records.sort((a, b) => a.date.localeCompare(b.date));
+            return records;
+        }
+
+        /** Render the report table and summary stats for the current filters. */
+        function renderReport() {
+            const recordCount =
+                document.getElementById("reportRecordCount");
+            const records = getFilteredReportRecords();
+            const tableBody = document.getElementById("reportTableBody");
+            const emptyState = document.getElementById("reportEmpty");
+
+            tableBody.innerHTML = "";
+
+            if (recordCount) {
+                recordCount.textContent = "0 records";
+            }
+
+            if (recordCount) {
+                recordCount.textContent =
+                    `${records.length} ${records.length === 1 ? "record" : "records"
+                    }`;
+            }
+            if (records.length === 0) {
+                emptyState.style.display = "block";
+                document.getElementById("reportTotalMilk").textContent = "0 L";
+                document.getElementById("reportTotalIncome").textContent = "₹0";
+                return;
+            }
+
+            emptyState.style.display = "none";
+
+            tableBody.innerHTML = records.map((record) => {
+                const client = getClient(record.clientId);
+                return `
+    <tr>
+        <td>${formatDate(record.date)}</td>
+
+        <td>
+            ${client
+                        ? escapeHTML(client.name)
+                        : "-"
+                    }
+        </td>
+
+        <td>${liters(record.cowQty)}</td>
+        <td>${liters(record.buffaloQty)}</td>
+
+        <td>
+            <strong>
+                ${liters(record.totalQty)}
+            </strong>
+        </td>
+
+        <td>
+            <strong>
+                ${money(record.amount)}
+            </strong>
+        </td>
+    </tr>
+`;
+            }).join("");
+
+            const totals = records.reduce((sum, r) => ({
+                milk: sum.milk + r.totalQty,
+                amount: sum.amount + r.amount
+            }), { milk: 0, amount: 0 });
+
+            document.getElementById("reportTotalMilk").textContent = liters(totals.milk);
+            document.getElementById("reportTotalIncome").textContent = money(totals.amount);
+        }
+
+        /** Get a human-readable title + period string for the current report filters. */
+        function getReportTitleAndPeriod() {
+            const type = document.getElementById("reportType").value;
+            if (type === "daily") {
+                return { title: "Daily Report", period: formatDate(document.getElementById("reportDate").value) };
+            }
+            if (type === "monthly") {
+                return { title: "Monthly Report", period: document.getElementById("reportMonth").value };
+            }
+            return {
+                title: "Custom Report",
+                period: `${formatDate(document.getElementById("reportFrom").value)} - ${formatDate(document.getElementById("reportTo").value)}`
+            };
+        }
+
+        /** Open a print-friendly version of the current report in a new tab. */
+        function printReport() {
+            const records = getFilteredReportRecords();
+        if (!records.length) {
+            showToast("No records to print.");
+            return;
+        }
+
+        const { title, period } = getReportTitleAndPeriod();
+        const totals = records.reduce((sum, r) => ({
+            milk: sum.milk + r.totalQty,
+            amount: sum.amount + r.amount
+        }), { milk: 0, amount: 0 });
+
+        const rows = records.map((record) => {
+            const client = getClient(record.clientId);
+            return `
+                    <tr>
+                        <td>${formatDate(record.date)}</td>
+                        <td>${client ? escapeHTML(client.name) : "-"}</td>
+                        <td>${record.cowQty}</td>
+                        <td>${record.buffaloQty}</td>
+                        <td>${record.totalQty}</td>
+                        <td>${record.amount}</td>
+                    </tr>
+                `;
+        }).join("");
+
+        const html = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Milk Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 40px; color: #222; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { margin: 0; }
+        .header p { margin: 5px 0; color: #666; }
+        .summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
+        .card { border: 1px solid #ddd; padding: 15px; text-align: center; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background: #2563eb; color: white; }
+        .footer { margin-top: 30px; text-align: right; font-size: 13px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Dairy Record System</h1>
+        <h2>${title}</h2>
+        <p>${period}</p>
+    </div>
+    <div class="summary">
+        <div class="card">
+            <small>Total Milk</small>
+            <h2>${liters(totals.milk)}</h2>
+        </div>
+        <div class="card">
+            <small>Total Income</small>
+            <h2>${money(totals.amount)}</h2>
+        </div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Client</th>
+                <th>Cow</th>
+                <th>Buffalo</th>
+                <th>Total</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${rows}
+        </tbody>
+    </table>
+    <div class="footer">Generated on ${new Date().toLocaleString()}</div>
+</body>
+</html>
+            `;
+
+        const printWindow = window.open("", "_blank");
+        if (!printWindow) {
+            showToast("Allow pop-ups to print the report.");
+            return;
+        }
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
+        }
+
+        /** Export the current report's records as a downloadable CSV file. */
+        function exportReportCSV() {
+            const records = getFilteredReportRecords();
+            if (!records.length) {
+                showToast("No records to export.");
+                return;
+            }
+
+            const { title, period } = getReportTitleAndPeriod();
+
+            const lines = [];
+            lines.push(["Dairy Record System"]);
+            lines.push([title]);
+            lines.push([period]);
+            lines.push([]);
+            lines.push(["Date", "Client", "Cow", "Buffalo", "Total", "Amount"]);
+
+            records.forEach((record) => {
+                const client = getClient(record.clientId);
+                lines.push([
+                    formatDate(record.date),
+                    client ? client.name : "-",
+                    record.cowQty,
+                    record.buffaloQty,
+                    record.totalQty,
+                    record.amount
+                ]);
+            });
+
+            const csv = lines.map(row => row.join(",")).join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `Milk_Report_${todayISO()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // ========== BACKUP & RESTORE ==========
+
+        function openBackupModal() {
+            const modal =
+                document.getElementById("backupModal");
+
+            modal.classList.add("show");
+
+            const modalBody =
+                modal.querySelector(".backup-modal-body");
+
+            if (modalBody) {
+                modalBody.scrollTop = 0;
+            }
+
+            updateBodyScrollLock();
+        }
+
+        function closeBackupModal() {
+            const modal =
+                document.getElementById("backupModal");
+
+            modal.classList.remove("show");
+
+            const activeElement = document.activeElement;
+
+            if (
+                activeElement &&
+                modal.contains(activeElement)
+            ) {
+                activeElement.blur();
+            }
+
+            clearSelectedBackupFile();
+            updateBodyScrollLock();
+        }
+
+        /** Download a full JSON backup of clients + records. */
+        function exportBackup() {
+            const hasData =
+                appData.clients.length > 0 ||
+                appData.records.length > 0;
+
+            if (!hasData) {
+                showToast("There is no data to back up.");
+                return;
+            }
+
+            const backup = {
+                app: "Dairy Record System",
+                version: "1.0",
+                schemaVersion: 1,
+                exportedAt: new Date().toISOString(),
+
+                totals: {
+                    clients: appData.clients.length,
+                    records: appData.records.length
+                },
+
+                data: {
+                    clients: appData.clients,
+                    records: appData.records
+                }
+            };
+
+            try {
+                const json =
+                    JSON.stringify(backup, null, 2);
+
+                const blob = new Blob(
+                    [json],
+                    {
+                        type:
+                            "application/json;charset=utf-8"
+                    }
+                );
+
+                const url =
+                    URL.createObjectURL(blob);
+
+                const link =
+                    document.createElement("a");
+
+                link.href = url;
+                link.download =
+                    `dairy-backup-${todayISO()}.json`;
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                window.setTimeout(() => {
+                    URL.revokeObjectURL(url);
+                }, 1000);
+
+                showToast("Backup downloaded successfully.");
+            } catch (error) {
+                console.error(
+                    "Backup export failed:",
+                    error
+                );
+
+                showToast("Could not create backup.");
+            }
+        }
+
+        const backupModal =
+            document.getElementById("backupModal");
+
+        backupModal.addEventListener(
+            "click",
+            function (event) {
+                if (event.target === backupModal) {
+                    closeBackupModal();
+                }
+            }
+        );
+        /** Track the file chosen for restore, shown as a filename hint in the modal. */
+        const backupFileInput =
+            document.getElementById("backupFile");
+
+        backupFileInput.addEventListener(
+            "change",
+            handleBackupFileSelection
+        );
+
+        function handleBackupFileSelection(event) {
+            const file = event.target.files[0];
+
+            if (!file) {
+                clearSelectedBackupFile();
+                return;
+            }
+
+            const isJsonFile =
+                file.type === "application/json" ||
+                file.name.toLowerCase().endsWith(".json");
+
+            if (!isJsonFile) {
+                showToast("Please choose a JSON backup file.");
+                clearSelectedBackupFile();
+                return;
+            }
+
+            const maximumFileSize = 5 * 1024 * 1024;
+
+            if (file.size > maximumFileSize) {
+                showToast("Backup file must be smaller than 5 MB.");
+                clearSelectedBackupFile();
+                return;
+            }
+
+            selectedBackupFile = file;
+
+            const fileBox =
+                document.getElementById(
+                    "selectedBackupFileBox"
+                );
+
+            const fileName =
+                document.getElementById(
+                    "selectedBackupFile"
+                );
+
+            const fileSize =
+                document.getElementById(
+                    "selectedBackupFileSize"
+                );
+
+            const restoreButton =
+                document.getElementById(
+                    "restoreBackupBtn"
+                );
+
+            fileName.textContent = file.name;
+            fileSize.textContent =
+                formatFileSize(file.size);
+
+            fileBox.hidden = false;
+            restoreButton.disabled = false;
+        }
+
+        function formatFileSize(bytes) {
+            if (!Number.isFinite(bytes) || bytes <= 0) {
+                return "0 KB";
+            }
+
+            const kilobytes = bytes / 1024;
+
+            if (kilobytes < 1024) {
+                return `${kilobytes.toFixed(1)} KB`;
+            }
+
+            const megabytes = kilobytes / 1024;
+
+            return `${megabytes.toFixed(1)} MB`;
+        }
+
+        function clearSelectedBackupFile() {
+            selectedBackupFile = null;
+
+            const input =
+                document.getElementById("backupFile");
+
+            const fileBox =
+                document.getElementById(
+                    "selectedBackupFileBox"
+                );
+
+            const fileName =
+                document.getElementById(
+                    "selectedBackupFile"
+                );
+
+            const fileSize =
+                document.getElementById(
+                    "selectedBackupFileSize"
+                );
+
+            const restoreButton =
+                document.getElementById(
+                    "restoreBackupBtn"
+                );
+
+            input.value = "";
+            fileName.textContent = "No file selected";
+            fileSize.textContent = "";
+            fileBox.hidden = true;
+            restoreButton.disabled = true;
+        }
+        /** Restore app data from a previously exported JSON backup file. */
+        function restoreBackup() {
+            if (!selectedBackupFile) {
+                showToast("Please select a backup file.");
+                return;
+            }
+
+            const confirmed = window.confirm(
+                "Restore this backup?\n\n" +
+                "Your current clients and milk records " +
+                "will be replaced. This cannot be undone."
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            const restoreButton =
+                document.getElementById(
+                    "restoreBackupBtn"
+                );
+
+            restoreButton.disabled = true;
+            restoreButton.innerHTML = `
+        <i
+            class="fa-solid fa-spinner fa-spin"
+            aria-hidden="true"
+        ></i>
+        Restoring...
+    `;
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                try {
+                    const backup =
+                        JSON.parse(event.target.result);
+
+                    validateBackupFile(backup);
+
+                    const restoredClients =
+                        backup.data.clients
+                            .map(normalizeClient)
+                            .filter(client =>
+                                client.name &&
+                                client.phone
+                            );
+
+                    const restoredClientIds =
+                        new Set(
+                            restoredClients.map(
+                                client => client.id
+                            )
+                        );
+
+                    const restoredRecords =
+                        backup.data.records
+                            .map(normalizeRecord)
+                            .filter(record =>
+                                restoredClientIds.has(
+                                    record.clientId
+                                )
+                            );
+
+                    appData = {
+                        clients: restoredClients,
+                        records: restoredRecords
+                    };
+
+                    saveData();
+
+                    closeBackupModal();
+                    renderDashboard();
+                    renderClientsPage();
+                    populateClientDropdowns();
+                    initializeReports();
+
+                    if (
+                        typeof updateSettingsState ===
+                        "function"
+                    ) {
+                        updateSettingsState();
+                    }
+
+                    showToast(
+                        `Backup restored: ` +
+                        `${restoredClients.length} clients, ` +
+                        `${restoredRecords.length} records.`
+                    );
+                } catch (error) {
+                    console.error(
+                        "Backup restore failed:",
+                        error
+                    );
+
+                    showToast(
+                        error.message ||
+                        "Invalid backup file."
+                    );
+
+                    resetRestoreButton();
+                }
+            };
+
+            reader.onerror = function () {
+                showToast("Could not read the backup file.");
+                resetRestoreButton();
+            };
+
+            reader.readAsText(selectedBackupFile);
+        }
+
+        function validateBackupFile(backup) {
+            if (
+                !backup ||
+                typeof backup !== "object"
+            ) {
+                throw new Error(
+                    "This is not a valid backup file."
+                );
+            }
+
+            if (
+                !backup.data ||
+                typeof backup.data !== "object"
+            ) {
+                throw new Error(
+                    "Backup data is missing."
+                );
+            }
+
+            if (
+                !Array.isArray(backup.data.clients) ||
+                !Array.isArray(backup.data.records)
+            ) {
+                throw new Error(
+                    "Backup structure is invalid."
+                );
+            }
+
+            const maximumItems = 100000;
+
+            if (
+                backup.data.clients.length >
+                maximumItems ||
+                backup.data.records.length >
+                maximumItems
+            ) {
+                throw new Error(
+                    "Backup file contains too many items."
+                );
+            }
+        }
+
+        function resetRestoreButton() {
+            const restoreButton =
+                document.getElementById(
+                    "restoreBackupBtn"
+                );
+
+            if (!restoreButton) {
+                return;
+            }
+
+            restoreButton.innerHTML = `
+        <i
+            class="fa-solid fa-upload"
+            aria-hidden="true"
+        ></i>
+        Restore Selected Backup
+    `;
+
+            restoreButton.disabled =
+                !selectedBackupFile;
+        }
+
+        /** Wipe all clients and records after user confirmation. */
+        function clearAllData() {
+            const hasData =
+                appData.clients.length > 0 ||
+                appData.records.length > 0;
+
+            if (!hasData) {
+                showToast("There is no data to clear.");
+                return;
+            }
+
+            const confirmed = window.confirm(
+                "This will permanently delete all clients and milk records. This action cannot be undone.\n\nContinue?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            appData = {
+                clients: [],
+                records: []
+            };
+
+            saveData();
+            populateClientDropdowns();
+            renderDashboard();
+            renderClientsPage();
+            initializeReports();
+
+            showToast("All data has been cleared.");
+        }
+
+        // ========== EVENT LISTENERS ==========
+
+        document.getElementById("milkType").addEventListener("change", updatePriceFields);
+        document.getElementById("clientForm").addEventListener("submit", saveClient);
+
+        document.getElementById("milkEntryForm").addEventListener("submit", saveMilkRecord);
+        document.getElementById("closeMilkModal").addEventListener("click", closeMilkEntryModal);
+
+        document.getElementById("entryClient").addEventListener("change", () => {
+            updateMilkFieldsForClient();
+            updateMilkSummary();
+        });
+        document.getElementById("cowQty").addEventListener("input", () => {
+            if (parseFloat(document.getElementById("cowQty").value) < 0)
+                document.getElementById("cowQty").value = "0";
+            updateMilkSummary();
+        });
+        document.getElementById("buffaloQty").addEventListener("input", () => {
+            if (parseFloat(document.getElementById("buffaloQty").value) < 0)
+                document.getElementById("buffaloQty").value = "0";
+            updateMilkSummary();
+        });
+
+        document.getElementById("historyMonth").addEventListener("change", renderHistory);
+
+        document.getElementById("reportType").addEventListener("change", () => {
+            updateReportFilterUI();
+            renderReport();
+        });
+        document.getElementById("reportClient").addEventListener("change", renderReport);
+        document.getElementById("reportDate").addEventListener("change", renderReport);
+        document.getElementById("reportMonth").addEventListener("change", renderReport);
+        document.getElementById("reportFrom").addEventListener("change", renderReport);
+        document.getElementById("reportTo").addEventListener("change", renderReport);
+
+        // Bottom navigation
+        document.querySelectorAll(".nav-item").forEach(item => {
+            item.addEventListener("click", () => {
+                navigateTo(item.dataset.page);
+            });
+        });
+
+        // Center "add milk" button
+        document.getElementById("quickMilkBtn").addEventListener("click", () => {
+            openMilkEntryModal();
+        });
+
+        // Header search
+        document.getElementById("searchToggle").addEventListener("click", () => toggleHeaderSearch(true));
+        document.getElementById("closeSearch").addEventListener("click", () => toggleHeaderSearch(false));
+        document.getElementById("headerSearchClient").addEventListener("input", handleHeaderSearchInput);
+
+        // Header menu button -> jump to the More/Settings page
+        document.getElementById("menuToggle").addEventListener("click", () => {
+            toggleHeaderSearch(false);
+            navigateTo("morePage");
+        });
+
+        // Dashboard in-page search
+        document.getElementById("dashboardSearchClient").addEventListener("input", () => {
+            updateClearSearchButton(
+                document.getElementById("dashboardSearchClient"),
+                document.getElementById("clearSearch")
+            );
+            renderDashboard();
+        });
+        document.getElementById("clearSearch").addEventListener("click", () => {
+            document.getElementById("dashboardSearchClient").value = "";
+            document.getElementById("clearSearch").classList.add("is-hidden");
+            document.getElementById("dashboardSearchClient").focus();
+            renderDashboard();
+        });
+
+        // Clients page search (single listener; avoids duplicate renders).
+        const clientsSearchInput = document.getElementById("clientsSearchClient");
+        const clientsClearSearchButton = document.getElementById("clientsClearSearch");
+
+        clientsSearchInput.addEventListener("input", () => {
+            updateClearSearchButton(clientsSearchInput, clientsClearSearchButton);
+            renderClientsPage();
+        });
+        clientsClearSearchButton.addEventListener("click", () => {
+            clientsSearchInput.value = "";
+            updateClearSearchButton(clientsSearchInput, clientsClearSearchButton);
+            clientsSearchInput.focus();
+            renderClientsPage();
+        });
+        updateClearSearchButton(clientsSearchInput, clientsClearSearchButton);
+
+        function updateClearSearchButton(input, button) {
+            if (!input || !button) return;
+            const hasValue = input.value.trim().length > 0;
+            button.classList.toggle("is-hidden", !hasValue);
+        }
+
+        // Modal close on backdrop click
+        document.getElementById("clientModal").addEventListener("click", (e) => {
+            if (e.target === document.getElementById("clientModal")) closeClientModal();
+        });
+        document.getElementById("milkEntryModal").addEventListener("click", (e) => {
+            if (e.target === document.getElementById("milkEntryModal")) closeMilkEntryModal();
+        });
+        document.getElementById("historyModal").addEventListener("click", (e) => {
+            if (e.target === document.getElementById("historyModal")) closeHistoryModal();
+        });
+        document.getElementById("backupModal").addEventListener("click", (e) => {
+            if (e.target === document.getElementById("backupModal")) closeBackupModal();
+        });
+        function setPageScrollLocked(isLocked) {
+            document.body.style.overflow = isLocked ? "hidden" : "";
+        }
+
+        // Close modals/sheets/search on Escape
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            closeClientModal();
+            closeMilkEntryModal();
+            closeHistoryModal();
+            closeBackupModal();
+            toggleHeaderSearch(false);
+        });
+
+        // ========== INITIALIZATION ==========
+
+        updateGreeting();
+        updateTodayDate();
+        populateClientDropdowns();
+        renderDashboard();
+        updateSettingsState();
+        updateClearSearchButton(document.getElementById("dashboardSearchClient"), document.getElementById("clearSearch"));
+
+        // Keep the greeting/date fresh if the app is left open across a time boundary
+        setInterval(() => {
+            updateGreeting();
+            updateTodayDate();
+        }, 60000);
+
+        function updateAppViewportHeight() {
+            const viewportHeight =
+                window.visualViewport
+                    ? window.visualViewport.height
+                    : window.innerHeight;
+
+            document.documentElement.style.setProperty(
+                "--app-viewport-height",
+                `${viewportHeight}px`
+            );
+        }
+
+        updateAppViewportHeight();
+
+        window.addEventListener(
+            "resize",
+            updateAppViewportHeight
+        );
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener(
+                "resize",
+                updateAppViewportHeight
+            );
+
+            window.visualViewport.addEventListener(
+                "scroll",
+                updateAppViewportHeight
+            );
+        }
+
+        function updateSettingsState() {
+            const clearButton =
+                document.getElementById("clearAllDataBtn");
+
+            if (!clearButton) {
+                return;
+            }
+
+            const hasData =
+                appData.clients.length > 0 ||
+                appData.records.length > 0;
+
+            clearButton.disabled = !hasData;
+        }
+
+        document.addEventListener(
+            "focusin",
+            function (event) {
+                const field = event.target;
+
+                const isFormField =
+                    field.matches(
+                        "input, select, textarea"
+                    );
+
+                if (!isFormField) {
+                    return;
+                }
+
+                window.setTimeout(() => {
+                    field.scrollIntoView({
+                        behavior: "auto",
+                        block: "center",
+                        inline: "nearest"
+                    });
+                }, 250);
+            }
+        );
+
+        let baseViewportHeight = window.innerHeight;
+
+        function updateKeyboardState() {
+            const currentHeight =
+                window.visualViewport
+                    ? window.visualViewport.height
+                    : window.innerHeight;
+
+            const keyboardOpen =
+                baseViewportHeight - currentHeight > 150;
+
+            document.body.classList.toggle(
+                "keyboard-open",
+                keyboardOpen
+            );
+        }
+
+        window.addEventListener(
+            "orientationchange",
+            function () {
+                window.setTimeout(() => {
+                    baseViewportHeight =
+                        window.innerHeight;
+
+                    updateKeyboardState();
+                }, 300);
+            }
+        );
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener(
+                "resize",
+                updateKeyboardState
+            );
+        }
+</script>
+</body>
+</html>
